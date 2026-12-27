@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getBookDetails } from '../../../lib/books';
+import { getBookDetails } from '../../../../lib/books';
 
 export async function GET(request, { params }) {
   try {
