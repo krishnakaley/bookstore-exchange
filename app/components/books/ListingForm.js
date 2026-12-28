@@ -265,7 +265,7 @@ export default function ListingForm({ book = null }) {
             <FormInput
               id="price"
               name="price"
-              label="PRICE"
+              label="PRICE (RS.)"
               type="number"
               min="0"
               value={formData.price}
