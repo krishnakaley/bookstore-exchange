@@ -1,19 +1,6 @@
-import Link from 'next/link';
 import { getExchangeBooks } from '../lib/books';
 import BookCard from '../components/BookCard';
-
-const GENRES = [
-  'Fiction',
-  'Non-Fiction',
-  'Mystery',
-  'Romance',
-  'Science Fiction',
-  'Textbook',
-  'Self-Help',
-];
-
-const inputClass =
-  'w-full px-3 py-2 border border-line rounded-md text-sm bg-white text-ink outline-none focus:border-spine';
+import BookFilters from '../components/BookFilters';
 
 export default async function ExchangePage({ searchParams }) {
   const { search = '', genre = '', condition = '' } = await searchParams;
@@ -26,56 +13,12 @@ export default async function ExchangePage({ searchParams }) {
           Exchange Books
         </h1>
 
-        {/* The key resets the boxes when the URL changes, e.g. after Clear */}
-        <form
-          key={`${search}|${genre}|${condition}`}
+        <BookFilters
           action="/exchange"
-          className="mb-8 grid gap-3 rounded-lg border border-line bg-paper-2 p-4 md:grid-cols-[1fr_180px_160px_auto_auto]"
-        >
-          <input
-            name="search"
-            defaultValue={search}
-            placeholder="Search by title or author"
-            aria-label="Search by title or author"
-            className={inputClass}
-          />
-          <select
-            name="genre"
-            defaultValue={genre}
-            aria-label="Genre"
-            className={inputClass}
-          >
-            <option value="">All genres</option>
-            {GENRES.map((name) => (
-              <option key={name} value={name}>
-                {name}
-              </option>
-            ))}
-          </select>
-          <select
-            name="condition"
-            defaultValue={condition}
-            aria-label="Condition"
-            className={inputClass}
-          >
-            <option value="">Any condition</option>
-            <option value="like-new">Like New</option>
-            <option value="good">Good</option>
-            <option value="fair">Fair</option>
-          </select>
-          <button
-            type="submit"
-            className="rounded-md bg-spine px-5 py-2 text-sm font-semibold text-white hover:bg-spine-dark"
-          >
-            Search
-          </button>
-          <Link
-            href="/exchange"
-            className="self-center px-3 text-sm font-semibold text-spine"
-          >
-            Clear
-          </Link>
-        </form>
+          search={search}
+          genre={genre}
+          condition={condition}
+        />
 
         {books.length === 0 ? (
           <p className="text-muted">No books found for exchange.</p>
