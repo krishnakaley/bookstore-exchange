@@ -69,6 +69,7 @@ export async function getBooks({
   }));
 }
 export async function getBookDetails({ id }) {
+  if (!/^[a-f0-9]{24}$/i.test(id)) return null;
   await connectDB();
 
   const book = await Books.findById(id)

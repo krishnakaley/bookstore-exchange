@@ -41,7 +41,7 @@ export default async function Home() {
             ) : (
               <>
                 <Link
-                  href="/login"
+                  href="/books-items"
                   className="bg-spine hover:bg-spine-dark text-white rounded-md px-5 py-3 text-sm font-semibold transition-colors"
                 >
                   Browse Books
