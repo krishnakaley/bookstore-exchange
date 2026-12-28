@@ -34,11 +34,18 @@ export async function POST(request) {
       for (const { bookId, quantity } of cart.items) {
         // Stock and price come from the database, never from the browser
         const book = await Book.findOneAndUpdate(
-          { _id: bookId, type: 'new', price: { $gte: 0 }, stock: { $gte: quantity } },
+          {
+            _id: bookId,
+            type: 'new',
+            status: { $nin: ['pending', 'closed'] },
+            ownerId: { $ne: userId },
+            price: { $gte: 0 },
+            stock: { $gte: quantity },
+          },
           { $inc: { stock: -quantity } },
           { session: tx }
         );
-        if (!book) throw new Error('A book in your cart is out of stock.');
+        if (!book) throw new Error('A book in your cart is no longer available.');
         items.push({ bookId, title: book.title, price: book.price, quantity });
       }
 

@@ -66,6 +66,7 @@ export default async function BookItems({ searchParams }) {
                 price={book.price}
                 imageUri={book.coverImageUrl}
                 type={book.type}
+                ownerId={book.ownerId}
                 WantedInReturn={book.wantedInReturn || null}
                 status={book.status}
               />

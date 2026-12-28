@@ -79,6 +79,8 @@ export default async function BookCard({
             <Link href={`/books-items/${id}`} className={buttonClass}>
               Request
             </Link>
+          ) : status === 'pending' || status === 'closed' ? (
+            <span className="text-muted text-sm">Unavailable</span>
           ) : (
             <AddToCartButton bookId={id} />
           )}
