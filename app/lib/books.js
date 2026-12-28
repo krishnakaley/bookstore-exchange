@@ -9,6 +9,13 @@ const escapeRegex = (text) =>
 // Matches text anywhere in a field, ignoring case
 const contains = (text) => ({ $regex: escapeRegex(text), $options: 'i' });
 
+// Matches a whole genre, including one entry of a list like "Fiction, Romance",
+// so "Fiction" does not match "Non-Fiction" or "Science Fiction"
+const genreIs = (genre) => ({
+  $regex: `(^|,)\\s*${escapeRegex(genre)}\\s*(,|$)`,
+  $options: 'i',
+});
+
 export async function getFeaturedBooks() {
   await connectDB();
 
@@ -75,7 +82,7 @@ export async function getExchangeBooks({
   await connectDB();
 
   const filter = { type: 'exchange', status: 'open' };
-  if (genre) filter.genre = contains(genre);
+  if (genre) filter.genre = genreIs(genre);
   if (['like-new', 'good', 'fair'].includes(condition)) {
     filter.condition = condition;
   }
