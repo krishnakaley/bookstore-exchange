@@ -5,10 +5,10 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '../api/auth/[...nextauth]/route';
 
 export default async function BookItems({ searchParams }) {
-  const params = await searchParams;
-  const search = params.search || '';
-  const books = await getBooks(search);
+  const { search = '' } = await searchParams;
+  const books = await getBooks({ search });
   const session = await getServerSession(authOptions);
+  const isFiltered = Boolean(search);
 
   return (
     <>
@@ -41,18 +41,24 @@ export default async function BookItems({ searchParams }) {
         {books.length === 0 ? (
           <div className="text-center py-12 border border-line rounded-lg bg-white">
             <h3 className="font-display text-lg font-semibold mb-2">
-              No books available yet
+              {isFiltered
+                ? 'No books match your search'
+                : 'No books available yet'}
             </h3>
 
             <p className="text-muted text-sm mb-5">
-              Be the first to list a book and help grow our community.
+              {isFiltered
+                ? 'Try another genre or condition, or clear the filters.'
+                : 'Be the first to list a book and help grow our community.'}
             </p>
 
             <Link
-              href={session ? '/newListing' : '/login'}
+              href={
+                isFiltered ? '/books-items' : session ? '/newListing' : '/login'
+              }
               className="inline-block bg-spine hover:bg-spine-dark text-white rounded-md px-5 py-3 text-sm font-semibold transition-colors"
             >
-              List a Book
+              {isFiltered ? 'Clear filters' : 'List a Book'}
             </Link>
           </div>
         ) : (
@@ -67,7 +73,6 @@ export default async function BookItems({ searchParams }) {
                 imageUri={book.coverImageUrl}
                 type={book.type}
                 ownerId={book.ownerId}
-                WantedInReturn={book.wantedInReturn || null}
                 status={book.status}
               />
             ))}
