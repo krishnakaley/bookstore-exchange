@@ -1,42 +1,30 @@
 import Link from 'next/link';
 import BookCard from '../components/BookCard';
+import BookFilters from '../components/BookFilters';
 import { getBooks } from '../lib/books';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../api/auth/[...nextauth]/route';
 
 export default async function BookItems({ searchParams }) {
-  const { search = '' } = await searchParams;
-  const books = await getBooks({ search });
+  const { search = '', genre = '', condition = '' } = await searchParams;
+  const books = await getBooks({ search, genre, condition });
   const session = await getServerSession(authOptions);
-  const isFiltered = Boolean(search);
+  const isFiltered = Boolean(search || genre || condition);
 
   return (
     <>
       {/* ---------- All Available Books ---------- */}
       <section className="max-w-[1120px] w-full mx-auto px-6 p-10 ">
-        {/* Search Bar */}
-        <form
-          method="GET"
-          action="/books-items"
-          className="max-w-[500px] mx-auto mb-10"
-        >
-          <div className="flex">
-            <input
-              type="text"
-              name="search"
-              defaultValue=""
-              placeholder="Search books..."
-              className="flex-1 h-11 border border-gray-400 px-4 text-sm outline-none focus:border-gray-700 rounded-l-md"
-            />
+        <h1 className="mb-8 font-display text-3xl font-semibold text-ink">
+          Browse Books
+        </h1>
 
-            <button
-              type="submit"
-              className="bg-spine hover:bg-spine-dark text-white px-6 rounded-r-md text-sm font-semibold"
-            >
-              Search
-            </button>
-          </div>
-        </form>
+        <BookFilters
+          action="/books-items"
+          search={search}
+          genre={genre}
+          condition={condition}
+        />
 
         {books.length === 0 ? (
           <div className="text-center py-12 border border-line rounded-lg bg-white">
