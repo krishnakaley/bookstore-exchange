@@ -9,7 +9,7 @@ Buy new books and exchange used ones. A student project built with Next.js and M
 - Register and log in with email and password, Google or GitHub (social login needs keys)
 - Browse and search books, with genre and condition filters
 - List books for sale or exchange, with cover images
-- Cart, mock checkout and order history (no real payments)
+- Cart, checkout with eSewa (test mode) or cash on delivery, and order history
 - Exchange requests: send, accept, reject or cancel
 - In-app badge for requests waiting for your answer
 - REST API for a mobile app
@@ -20,7 +20,8 @@ Next.js 16 (App Router), React 19, Tailwind CSS, MongoDB Atlas with Mongoose, Ne
 
 ## Known limitations
 
-- Payments are mocked
+- eSewa runs in test mode only
+- If the browser closes before eSewa redirects back, the payment is not turned into an order
 - No automated tests yet
 - No rate limiting on login or registration
 - Some dependencies have open `npm audit` warnings
