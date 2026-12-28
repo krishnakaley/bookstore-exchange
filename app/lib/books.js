@@ -12,9 +12,9 @@ export async function getFeaturedBooks() {
     id: book._id.toString(),
   }));
 }
-export async function getMyBooks({id}) {
+export async function getMyBooks({ id }) {
   await connectDB();
-  const books = await Books.find({id})
+  const books = await Books.find({ id })
 
     .lean();
 
@@ -26,7 +26,7 @@ export async function getMyBooks({id}) {
 export async function getBooks(search = '') {
   await connectDB();
 
-  console.log("GET BOOKS SEARCH:", search);
+  console.log('GET BOOKS SEARCH:', search);
 
   search = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const query = search
@@ -39,11 +39,11 @@ export async function getBooks(search = '') {
       }
     : {};
 
-  console.log("MONGO QUERY:", query);
+  console.log('MONGO QUERY:', query);
 
   const books = await Books.find(query).lean();
 
-  console.log("FOUND BOOKS:", books.length);
+  console.log('FOUND BOOKS:', books.length);
 
   return books.map((book) => ({
     ...book,
@@ -57,4 +57,25 @@ export async function getBookDetails({ id }) {
     .populate('ownerId', 'name image')
     .lean();
   return book;
+}
+
+// Open exchange listings, optionally filtered by title/author and genre
+export async function getExchangeBooks({ search = '', genre = '' } = {}) {
+  await connectDB();
+
+  // Treat what the user typed as plain text, not as a regex pattern
+  const contains = (text) => ({
+    $regex: String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
+    $options: 'i',
+  });
+
+  const filter = { type: 'exchange', status: 'open' };
+  if (genre) filter.genre = contains(genre);
+  if (search) {
+    filter.$or = [{ title: contains(search) }, { author: contains(search) }];
+  }
+
+  const books = await Books.find(filter).sort({ createdAt: -1 }).lean();
+
+  return books.map((book) => ({ ...book, id: book._id.toString() }));
 }
