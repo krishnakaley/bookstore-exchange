@@ -25,6 +25,15 @@ export async function GET(request) {
       .populate('items.bookId')
       .lean();
 
+    // Drop books that no longer exist, so they cannot block checkout
+    if (cart?.items.some((item) => !item.bookId)) {
+      cart.items = cart.items.filter((item) => item.bookId);
+      await Cart.updateOne(
+        { userId },
+        { items: cart.items.map((i) => ({ bookId: i.bookId._id, quantity: i.quantity })) }
+      );
+    }
+
     return NextResponse.json(cart || { items: [] });
   } catch (error) {
     console.error('Fetch cart error:', error);

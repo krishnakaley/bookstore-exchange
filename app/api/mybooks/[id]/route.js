@@ -5,6 +5,10 @@ import { getServerSession } from 'next-auth';
 import { authOptions } from '../../auth/[...nextauth]/route';
 import { v2 as cloudinary } from 'cloudinary';
 import { NextResponse } from 'next/server';
+import { priceStockError } from '../../../lib/listingRules';
+import { imageInUse, wasTraded } from '../../../lib/listingGuards';
+import Cart from '../../../models/cart';
+import ExchangeRequest from '../../../models/ExchangeRequest';
 
 cloudinary.config({
   cloud_name: process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME,
@@ -47,12 +51,19 @@ export async function DELETE(request, { params }) {
     }
 
     // Delete Cloudinary image
-    if (book.coverImagePublicId) {
+    if (book.coverImagePublicId && !(await imageInUse(book.coverImagePublicId, book._id))) {
       await cloudinary.uploader.destroy(book.coverImagePublicId);
     }
 
     // Delete MongoDB document
     await Book.findByIdAndDelete(id);
+
+    // Remove the deleted book from carts and close off its pending requests
+    await Cart.updateMany({ 'items.bookId': book._id }, { $pull: { items: { bookId: book._id } } });
+    await ExchangeRequest.updateMany(
+      { status: 'pending', $or: [{ requestedBookId: book._id }, { offeredBookId: book._id }] },
+      { status: 'rejected' }
+    );
 
     return Response.json({
       message: "Book and image deleted successfully",
@@ -118,7 +129,25 @@ export async function PUT(request, { params }) {
       );
     }
 
+    const invalid = priceStockError(body.price, body.stock);
+    if (invalid) return Response.json({ error: invalid }, { status: 400 });
+
+    if ((body.status !== 'closed' || body.type !== 'exchange') && (await wasTraded(book._id))) {
+      return Response.json({ error: 'This book was already exchanged and must stay closed.' }, { status: 409 });
+    }
+
     const oldPublicId = book.coverImagePublicId;
+    const newPublicId = body.coverImagePublicId ?? oldPublicId;
+    const newUrl = body.coverImageUrl ?? book.coverImageUrl;
+    if (
+      newPublicId !== oldPublicId &&
+      (typeof newPublicId !== 'string' ||
+        !newPublicId ||
+        !String(newUrl).includes(newPublicId) ||
+        (await imageInUse(newPublicId, book._id)))
+    ) {
+      return Response.json({ error: 'Please upload a new cover image.' }, { status: 400 });
+    }
 
     book.title = body.title.trim();
     book.author = body.author.trim();
@@ -143,7 +172,8 @@ export async function PUT(request, { params }) {
     if (
       oldPublicId &&
       book.coverImagePublicId &&
-      oldPublicId !== book.coverImagePublicId
+      oldPublicId !== book.coverImagePublicId &&
+      !(await imageInUse(oldPublicId, book._id))
     ) {
       try {
         await cloudinary.uploader.destroy(oldPublicId);
@@ -186,6 +216,10 @@ export async function PATCH(request, { params }) {
         { error: 'Invalid status' },
         { status: 400 }
       );
+    }
+
+    if (status !== 'closed' && (await wasTraded(id))) {
+      return NextResponse.json({ error: 'This book was already exchanged and must stay closed.' }, { status: 409 });
     }
 
     const updatedBook = await Book.findOneAndUpdate(

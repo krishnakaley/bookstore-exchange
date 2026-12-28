@@ -34,7 +34,7 @@ export async function POST(request) {
       for (const { bookId, quantity } of cart.items) {
         // Stock and price come from the database, never from the browser
         const book = await Book.findOneAndUpdate(
-          { _id: bookId, type: 'new', stock: { $gte: quantity } },
+          { _id: bookId, type: 'new', price: { $gte: 0 }, stock: { $gte: quantity } },
           { $inc: { stock: -quantity } },
           { session: tx }
         );

@@ -1,6 +1,8 @@
 import { getServerSession } from 'next-auth';
 import connectDB from '../../services/database/mongodb';
 import Book from '../../models/booklisting';
+import { priceStockError } from '../../lib/listingRules';
+import { imageInUse } from '../../lib/listingGuards';
 import { authOptions } from '../auth/[...nextauth]/route';
 
 export async function POST(request) {
@@ -30,6 +32,17 @@ export async function POST(request) {
       );
     }
     await connectDB();
+
+    const invalid = priceStockError(price, stock);
+    if (invalid) return Response.json({ error: invalid }, { status: 400 });
+    if (
+      typeof coverImagePublicId !== 'string' ||
+      !coverImagePublicId ||
+      !String(coverImageUrl).includes(coverImagePublicId) ||
+      (await imageInUse(coverImagePublicId))
+    ) {
+      return Response.json({ error: 'Please upload a new cover image.' }, { status: 400 });
+    }
 
     const newListing = await Book.create({
       title,
