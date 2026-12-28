@@ -18,7 +18,7 @@ const providers = [
       const db = client.db(DB_NAME);
 
       const user = await db.collection('users').findOne({
-        email: credentials?.email?.toLowerCase(),
+        email: credentials?.email?.trim().toLowerCase(),
       });
 
       if (!user || !user.password) {
