@@ -74,12 +74,6 @@ export async function getExchangeBooks({
 } = {}) {
   await connectDB();
 
-  // Treat what the user typed as plain text, not as a regex pattern
-  const contains = (text) => ({
-    $regex: String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
-    $options: 'i',
-  });
-
   const filter = { type: 'exchange', status: 'open' };
   if (genre) filter.genre = contains(genre);
   if (['like-new', 'good', 'fair'].includes(condition)) {
