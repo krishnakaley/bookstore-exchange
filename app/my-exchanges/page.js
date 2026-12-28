@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
 
 export default function MyExchangesPage() {
   const [sentRequests, setSentRequests] = useState([]);
@@ -9,6 +10,9 @@ export default function MyExchangesPage() {
   const [actionLoading, setActionLoading] = useState('');
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const { data: session } = useSession();
+  const [typedEmails, setTypedEmails] = useState({});
+  const emailFor = (id) => typedEmails[id] ?? session?.user?.email ?? '';
 
   async function fetchExchangeRequests() {
     try {
@@ -41,6 +45,17 @@ export default function MyExchangesPage() {
       cancel: 'cancel this exchange',
     };
 
+    const contactEmail =
+      action === 'accept' ? emailFor(requestId).trim() : undefined;
+    if (
+      action === 'accept' &&
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contactEmail)
+    ) {
+      setMessage('');
+      setError('Enter a valid contact email before accepting.');
+      return;
+    }
+
     if (!window.confirm(`Are you sure you want to ${actionText[action]}?`)) {
       return;
     }
@@ -58,6 +73,7 @@ export default function MyExchangesPage() {
         body: JSON.stringify({
           requestId,
           action,
+          contactEmail,
         }),
       });
 
@@ -88,7 +104,9 @@ export default function MyExchangesPage() {
   return (
     <main className="min-h-screen bg-paper p-6 md:p-10">
       <div className="mx-auto max-w-6xl">
-        <h1 className="mb-8 font-display text-3xl font-semibold text-ink">My Exchanges</h1>
+        <h1 className="mb-8 font-display text-3xl font-semibold text-ink">
+          My Exchanges
+        </h1>
 
         {error && (
           <p className="mb-6 rounded-md bg-red-100 p-3 text-red-700">{error}</p>
@@ -141,6 +159,18 @@ export default function MyExchangesPage() {
                       {exchange.status}
                     </span>
                   </p>
+
+                  {exchange.contactEmail && (
+                    <p className="mt-2 text-sm break-all">
+                      Contact:{' '}
+                      <a
+                        href={`mailto:${exchange.contactEmail}`}
+                        className="font-semibold text-spine underline"
+                      >
+                        {exchange.contactEmail}
+                      </a>
+                    </p>
+                  )}
 
                   {exchange.message && (
                     <p className="mt-2 text-sm text-muted">
@@ -207,12 +237,43 @@ export default function MyExchangesPage() {
                     </span>
                   </p>
 
+                  {exchange.contactEmail && (
+                    <p className="mt-2 text-sm break-all">
+                      Contact:{' '}
+                      <a
+                        href={`mailto:${exchange.contactEmail}`}
+                        className="font-semibold text-spine underline"
+                      >
+                        {exchange.contactEmail}
+                      </a>
+                    </p>
+                  )}
+
                   {exchange.message && (
                     <p className="mt-2 text-sm text-muted">
                       Message: {exchange.message}
                     </p>
                   )}
 
+                  {exchange.status === 'pending' && (
+                    <label className="mt-4 block text-sm font-semibold">
+                      Your contact email
+                      <input
+                        type="email"
+                        value={emailFor(exchange._id)}
+                        onChange={(event) =>
+                          setTypedEmails((prev) => ({
+                            ...prev,
+                            [exchange._id]: event.target.value,
+                          }))
+                        }
+                        className="mt-1 w-full rounded-md border border-line p-2 font-normal"
+                      />
+                      <span className="mt-1 block font-normal text-muted">
+                        Shared only if you accept.
+                      </span>
+                    </label>
+                  )}
                   {exchange.status === 'pending' && (
                     <div className="mt-4 flex gap-3">
                       <button
