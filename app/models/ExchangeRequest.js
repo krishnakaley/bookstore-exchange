@@ -47,5 +47,11 @@ const ExchangeRequestSchema = new mongoose.Schema(
   }
 );
 
+// The database itself allows only one pending request per user and book
+ExchangeRequestSchema.index(
+  { requesterId: 1, requestedBookId: 1 },
+  { unique: true, partialFilterExpression: { status: 'pending' } }
+);
+
 export default mongoose.models.ExchangeRequest ||
   mongoose.model('ExchangeRequest', ExchangeRequestSchema);
