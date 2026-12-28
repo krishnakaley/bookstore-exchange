@@ -130,7 +130,7 @@ export default function ExchangeRequestForm({ requestedBookId }) {
         </>
       )}
 
-      {result && <p className="rounded-md bg-gray-100 p-3 text-sm">{result}</p>}
+      {result && <p className="rounded-md border border-line bg-paper-2 p-3 text-sm">{result}</p>}
     </form>
   );
 }

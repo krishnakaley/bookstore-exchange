@@ -48,6 +48,33 @@ export default function Header() {
       window.removeEventListener('cartUpdated', fetchCartCount);
     };
   }, [status]);
+  const [requestCount, setRequestCount] = useState(0);
+
+  // Incoming requests waiting for an answer: recheck on navigation, after an action and every 30s
+  useEffect(() => {
+    if (status !== 'authenticated') return;
+
+    async function fetchRequestCount() {
+      try {
+        const response = await fetch('/api/exchange-requests', { cache: 'no-store' });
+        if (!response.ok) return;
+        const data = await response.json();
+        setRequestCount(data.receivedRequests.filter((r) => r.status === 'pending').length);
+      } catch (error) {
+        console.error('Failed to fetch requests:', error);
+      }
+    }
+
+    fetchRequestCount();
+    const timer = setInterval(fetchRequestCount, 30000);
+    window.addEventListener('exchangesUpdated', fetchRequestCount);
+
+    return () => {
+      clearInterval(timer);
+      window.removeEventListener('exchangesUpdated', fetchRequestCount);
+    };
+  }, [status, pathname]);
+
   useEffect(() => {
     function handleOutsideClick(event) {
       if (headerRef.current && !headerRef.current.contains(event.target)) {
@@ -97,6 +124,21 @@ export default function Header() {
         </nav>
 
         <div className="flex items-center gap-3.5">
+          {status === 'authenticated' && (
+            <Link
+              href="/my-exchanges"
+              onClick={closeMenus}
+              className="relative p-1 text-xl"
+              aria-label={`Exchange requests: ${requestCount} waiting`}
+            >
+              🔔
+              {requestCount > 0 && (
+                <span className="absolute -top-1.5 -right-2 bg-mustard text-spine-dark text-[10px] font-bold font-mono rounded-full w-4 h-4 flex items-center justify-center">
+                  {requestCount}
+                </span>
+              )}
+            </Link>
+          )}
           {status === 'unauthenticated' ? (
             <div></div>
           ) : (
