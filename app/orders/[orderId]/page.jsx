@@ -20,12 +20,12 @@ export default async function OrderPage({ params }) {
       {order.items.map((item) => (
         <p key={String(item.bookId)} className="flex justify-between py-1">
           <span>{item.title} × {item.quantity}</span>
-          <span>${(item.price * item.quantity).toFixed(2)}</span>
+          <span>Rs. {(item.price * item.quantity).toFixed(2)}</span>
         </p>
       ))}
       <p className="mt-3 flex justify-between border-t border-line pt-3 font-bold">
         <span>Total</span>
-        <span>${order.total.toFixed(2)}</span>
+        <span>Rs. {order.total.toFixed(2)}</span>
       </p>
       <Link href="/account/orders" className="mt-6 inline-block underline">View all orders</Link>
     </main>

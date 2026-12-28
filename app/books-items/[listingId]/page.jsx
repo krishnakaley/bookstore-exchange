@@ -100,7 +100,7 @@ export default async function BookDetailsPage({ params }) {
               </p>
             ) : (
               <p className="font-mono font-semibold text-spine text-2xl">
-                ${book.price.toFixed(2)}
+                Rs. {book.price.toFixed(2)}
               </p>
             )}
           </div>

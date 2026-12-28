@@ -156,7 +156,7 @@ export default function CartPage() {
                     <p className="text-sm text-muted">{item.author}</p>
 
                     <p className="mt-2 font-mono font-semibold text-spine">
-                      ${item.price.toFixed(2)}
+                      Rs. {item.price.toFixed(2)}
                     </p>
 
                     <div className="mt-auto flex flex-wrap items-center gap-3 pt-4">
@@ -210,12 +210,12 @@ export default function CartPage() {
                 <span>
                   Items ({cart.reduce((sum, item) => sum + item.quantity, 0)})
                 </span>
-                <span>${total.toFixed(2)}</span>
+                <span>Rs. {total.toFixed(2)}</span>
               </div>
 
               <div className="mt-4 flex justify-between border-t border-line pt-4 font-semibold text-ink">
                 <span>Total</span>
-                <span className="font-mono">${total.toFixed(2)}</span>
+                <span className="font-mono">Rs. {total.toFixed(2)}</span>
               </div>
 
               <button

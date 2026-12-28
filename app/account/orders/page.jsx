@@ -18,7 +18,7 @@ export default async function OrdersPage() {
       {orders.map((order) => (
         <Link key={String(order._id)} href={`/orders/${order._id}`} className="mb-3 flex justify-between rounded-lg border border-line bg-white p-4">
           <span>{order.createdAt.toDateString()} · {order.items.length} title(s)</span>
-          <span>${order.total.toFixed(2)}</span>
+          <span>Rs. {order.total.toFixed(2)}</span>
         </Link>
       ))}
     </main>

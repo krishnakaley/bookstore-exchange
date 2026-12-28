@@ -69,7 +69,7 @@ export default async function BookCard({
 
         <div className="p-3.5 pt-0 flex items-center justify-between mt-auto">
           <span className="font-mono font-semibold text-spine text-[13.5px]">
-            {isExchange ? 'Swap' : `$${Number(price || 0).toFixed(2)}`}
+            {isExchange ? 'Swap' : `Rs. ${Number(price || 0).toFixed(2)}`}
           </span>
 
           {isOwner ? (
