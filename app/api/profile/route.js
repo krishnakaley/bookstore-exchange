@@ -16,8 +16,8 @@ export async function PATCH(request) {
       );
     }
 
-    const { name, image } = await request.json();
-    if (!name || !name.trim()) {
+    const { name, image } = (await request.json().catch(() => null)) || {};
+    if (typeof name !== 'string' || !name.trim()) {
       return NextResponse.json(
         { error: 'Name cannot be empty.' },
         { status: 400 }
@@ -27,11 +27,26 @@ export async function PATCH(request) {
     const client = await clientPromise;
     const db = client.db(DB_NAME);
 
-    await db.collection('users').updateOne(
-      { _id: new ObjectId(session.user.id) },
+    const filter = { _id: new ObjectId(session.user.id) };
+    const current = await db.collection('users').findOne(filter);
 
-      { $set: { name: name.trim(), image: image || null } }
-    );
+    // A new photo must come from our Cloudinary account. The saved one, such as
+    // a Google or GitHub picture, may stay as it is.
+    const uploads = `https://res.cloudinary.com/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload/`;
+    if (
+      image &&
+      image !== current?.image &&
+      !(typeof image === 'string' && image.startsWith(uploads))
+    ) {
+      return NextResponse.json(
+        { error: 'Please upload a new profile photo.' },
+        { status: 400 }
+      );
+    }
+
+    await db
+      .collection('users')
+      .updateOne(filter, { $set: { name: name.trim(), image: image || null } });
 
     return NextResponse.json(
       { message: 'Profile updated successfully.' },
