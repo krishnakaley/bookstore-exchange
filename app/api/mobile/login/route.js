@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
 
 import clientPromise from "../../../services/database/db";
+import { DB_NAME } from '../../../services/database/dbName';
 
 
 export async function POST(request) {
@@ -18,7 +19,7 @@ export async function POST(request) {
     }
 
     const client = await clientPromise;
-    const db = client.db();
+    const db = client.db(DB_NAME);
 
     const user = await db.collection("users").findOne({
       email: email.trim().toLowerCase(),

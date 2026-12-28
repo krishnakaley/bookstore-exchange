@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import clientPromise from "../../services/database/db"; 
+import { DB_NAME } from '../../services/database/dbName';
 import bcrypt from "bcryptjs";
 
 export async function POST(request) {
@@ -12,7 +13,7 @@ export async function POST(request) {
 
     // Standard unpacking
     const client = await clientPromise;
-    const db = client.db(); 
+    const db = client.db(DB_NAME); 
     const existingUser = await db.collection("users").findOne({ email: email.toLowerCase() });
     if (existingUser) {
       return NextResponse.json({ error: "Email is already registered." }, { status: 400 });
