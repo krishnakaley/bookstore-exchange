@@ -11,16 +11,28 @@ export default async function OrderPage({ params }) {
   const { orderId } = await params;
   if (!/^[a-f0-9]{24}$/i.test(orderId)) notFound();
   await connectDB();
-  const order = await Order.findOne({ _id: orderId, userId: session.user.id }).lean();
+  const order = await Order.findOne({
+    _id: orderId,
+    userId: session.user.id,
+  }).lean();
   if (!order) notFound();
 
   return (
     <main className="mx-auto w-full max-w-lg px-6 py-10">
-      <h1 className="mb-4 font-display text-3xl font-bold">Order {order.status}</h1>
+      <h1 className="mb-4 font-display text-3xl font-bold">
+        Order {order.status}
+      </h1>
+      <p className="mb-4 text-sm text-muted">
+        {order.paymentStatus === 'paid'
+          ? `Paid with eSewa (reference ${order.transactionCode})`
+          : 'Cash on delivery'}
+      </p>
       {order.items.map((item) => (
         <div key={String(item.bookId)} className="py-1">
           <p className="flex justify-between">
-            <span>{item.title} × {item.quantity}</span>
+            <span>
+              {item.title} × {item.quantity}
+            </span>
             <span>Rs. {(item.price * item.quantity).toFixed(2)}</span>
           </p>
           {order.buyerEmail && item.sellerId && (
@@ -43,7 +55,9 @@ export default async function OrderPage({ params }) {
         <span>Total</span>
         <span>Rs. {order.total.toFixed(2)}</span>
       </p>
-      <Link href="/account/orders" className="mt-6 inline-block underline">View all orders</Link>
+      <Link href="/account/orders" className="mt-6 inline-block underline">
+        View all orders
+      </Link>
     </main>
   );
 }
