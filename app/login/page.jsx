@@ -8,11 +8,12 @@ import { FaGithub } from "react-icons/fa";
 import { FcGoogle } from "react-icons/fc";
 
 import { Suspense } from 'react';
+import { safeCallbackUrl } from '../lib/safeCallbackUrl';
 
 function LoginContent() {
   const searchParams = useSearchParams();
   
-  const callbackUrl = searchParams.get('callbackUrl') || '/';
+  const callbackUrl = safeCallbackUrl(searchParams.get('callbackUrl'));
 
   return (
     <div>
@@ -50,7 +51,7 @@ function LoginContent() {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/';
+  const callbackUrl = safeCallbackUrl(searchParams.get('callbackUrl'));
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
