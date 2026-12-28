@@ -44,7 +44,19 @@ export async function POST(request) {
 
     let user = await User.findOne({
       email: payload.email.toLowerCase(),
-    });
+    }).select('+password');
+
+    // Registration does not verify email ownership, so whoever set this password
+    // may not own the address. Do not sign a Google user into that account.
+    if (user?.password) {
+      return NextResponse.json(
+        {
+          message:
+            'This email is registered with a password. Log in with your password.',
+        },
+        { status: 409 }
+      );
+    }
 
     if (!user) {
       user = await User.create({
