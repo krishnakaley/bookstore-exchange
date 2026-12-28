@@ -7,7 +7,7 @@ Buy new books and exchange used ones. A student project built with Next.js and M
 ## Features
 
 - Register and log in with email and password, Google or GitHub (social login needs keys)
-- Browse and search books
+- Browse and search books, with genre and condition filters
 - List books for sale or exchange, with cover images
 - Cart, mock checkout and order history (no real payments)
 - Exchange requests: send, accept, reject or cancel

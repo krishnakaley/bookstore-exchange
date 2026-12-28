@@ -37,27 +37,28 @@ export async function getMyBooks({ id }) {
     id: book._id.toString(),
   }));
 }
-export async function getBooks(search = '') {
+// All books for the Browse page, optionally filtered by text, genre and condition
+export async function getBooks({
+  search = '',
+  genre = '',
+  condition = '',
+} = {}) {
   await connectDB();
 
-  console.log('GET BOOKS SEARCH:', search);
+  const filter = {};
+  if (genre) filter.genre = genreIs(genre);
+  if (['like-new', 'good', 'fair'].includes(condition)) {
+    filter.condition = condition;
+  }
+  if (search) {
+    filter.$or = [
+      { title: contains(search) },
+      { author: contains(search) },
+      { genre: contains(search) },
+    ];
+  }
 
-  search = escapeRegex(search);
-  const query = search
-    ? {
-        $or: [
-          { title: { $regex: search, $options: 'i' } },
-          { author: { $regex: search, $options: 'i' } },
-          { genre: { $regex: search, $options: 'i' } },
-        ],
-      }
-    : {};
-
-  console.log('MONGO QUERY:', query);
-
-  const books = await Books.find(query).lean();
-
-  console.log('FOUND BOOKS:', books.length);
+  const books = await Books.find(filter).lean();
 
   return books.map((book) => ({
     ...book,
