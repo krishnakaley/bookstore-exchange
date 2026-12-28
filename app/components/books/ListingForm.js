@@ -19,6 +19,7 @@ export default function ListingForm({ book = null }) {
     price: book?.price ?? '',
     stock: book?.stock ?? '',
     genre: book?.genre || '',
+    condition: book?.condition || '',
     type: book?.type || '',
     status: book?.status || '',
     wantedInReturn: book?.wantedInReturn || '',
@@ -63,7 +64,6 @@ export default function ListingForm({ book = null }) {
         throw new Error('Please log in before submitting.');
       }
 
-    
       let coverImageUrl = book?.coverImageUrl || '';
       let coverImagePublicId = book?.coverImagePublicId || '';
 
@@ -90,8 +90,9 @@ export default function ListingForm({ book = null }) {
             coverImagePublicId,
             stock: Number(formData.stock || 0),
             genre: formData.genre,
+            condition: formData.condition,
             type: formData.type,
-            status:formData.status,
+            status: formData.status,
             wantedInReturn: formData.wantedInReturn,
             ownerId: session.user.id,
           }),
@@ -121,6 +122,7 @@ export default function ListingForm({ book = null }) {
           price: '',
           stock: '',
           genre: '',
+          condition: '',
           type: '',
           wantedInReturn: '',
         });
@@ -189,31 +191,34 @@ export default function ListingForm({ book = null }) {
               className="w-full border border-gray-400 px-3 py-2 text-sm resize-none outline-none focus:border-gray-700"
             />
           </div>
-        
 
-         {isEdit?<div className="relative mb-5">
-            <label
-              htmlFor="status"
-              className="block text-xs font-medium text-gray-700 mb-2"
-            >
-              SELECT STATUS
-            </label>
-
-            <select
-              id="status"
-              name="status"
-              value={formData.status}
-              onChange={handleChange}
-              required
-              className="w-full h-9 border border-gray-400 px-3 text-sm bg-white outline-none focus:border-gray-700"
-            >
-              <option value="">Select</option>
-              <option value="open">Open</option>
-              <option value="pending">Pending</option>
-              <option value="closed">Closed</option>
-            </select>
-          </div>:<div></div>} 
+          {isEdit ? (
             <div className="relative mb-5">
+              <label
+                htmlFor="status"
+                className="block text-xs font-medium text-gray-700 mb-2"
+              >
+                SELECT STATUS
+              </label>
+
+              <select
+                id="status"
+                name="status"
+                value={formData.status}
+                onChange={handleChange}
+                required
+                className="w-full h-9 border border-gray-400 px-3 text-sm bg-white outline-none focus:border-gray-700"
+              >
+                <option value="">Select</option>
+                <option value="open">Open</option>
+                <option value="pending">Pending</option>
+                <option value="closed">Closed</option>
+              </select>
+            </div>
+          ) : (
+            <div></div>
+          )}
+          <div className="relative mb-5">
             <label
               htmlFor="type"
               className="block text-xs font-medium text-gray-700 mb-2"
@@ -258,6 +263,30 @@ export default function ListingForm({ book = null }) {
               onChange={handleChange}
             />
           </>
+        )}
+
+        {formData.type === 'exchange' && (
+          <div className="mb-5">
+            <label
+              htmlFor="condition"
+              className="block text-xs font-medium text-gray-700 mb-2"
+            >
+              CONDITION
+            </label>
+            <select
+              id="condition"
+              name="condition"
+              value={formData.condition}
+              onChange={handleChange}
+              required
+              className="w-full h-9 border border-gray-400 px-3 text-sm bg-white outline-none focus:border-gray-700"
+            >
+              <option value="">Select</option>
+              <option value="like-new">Like New</option>
+              <option value="good">Good</option>
+              <option value="fair">Fair</option>
+            </select>
+          </div>
         )}
 
         {formData.type === 'exchange' && (
