@@ -2,6 +2,20 @@ import connectDB from '../services/database/mongodb';
 import Books from '../models/booklisting';
 import '../models/User';
 
+// Treat what the user typed as plain text, not as a regex pattern
+const escapeRegex = (text) =>
+  String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Matches text anywhere in a field, ignoring case
+const contains = (text) => ({ $regex: escapeRegex(text), $options: 'i' });
+
+// Matches a whole genre, including one entry of a list like "Fiction, Romance",
+// so "Fiction" does not match "Non-Fiction" or "Science Fiction"
+const genreIs = (genre) => ({
+  $regex: `(^|,)\\s*${escapeRegex(genre)}\\s*(,|$)`,
+  $options: 'i',
+});
+
 export async function getFeaturedBooks() {
   await connectDB();
 
@@ -28,7 +42,7 @@ export async function getBooks(search = '') {
 
   console.log('GET BOOKS SEARCH:', search);
 
-  search = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  search = escapeRegex(search);
   const query = search
     ? {
         $or: [
@@ -67,14 +81,8 @@ export async function getExchangeBooks({
 } = {}) {
   await connectDB();
 
-  // Treat what the user typed as plain text, not as a regex pattern
-  const contains = (text) => ({
-    $regex: String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'),
-    $options: 'i',
-  });
-
   const filter = { type: 'exchange', status: 'open' };
-  if (genre) filter.genre = contains(genre);
+  if (genre) filter.genre = genreIs(genre);
   if (['like-new', 'good', 'fair'].includes(condition)) {
     filter.condition = condition;
   }
