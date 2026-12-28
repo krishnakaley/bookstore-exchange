@@ -9,12 +9,12 @@ export default async function ExchangePage() {
   );
 
   return (
-    <main className="min-h-screen bg-gray-50 px-6 py-10 md:px-10">
+    <main className="min-h-screen bg-paper px-6 py-10 md:px-10">
       <div className="mx-auto max-w-6xl">
-        <h1 className="mb-8 text-3xl font-bold">Exchange Books</h1>
+        <h1 className="mb-8 font-display text-3xl font-semibold text-ink">Exchange Books</h1>
 
         {exchangeBooks.length === 0 ? (
-          <p className="text-gray-500">
+          <p className="text-muted">
             No books are currently available for exchange.
           </p>
         ) : (
@@ -28,6 +28,8 @@ export default async function ExchangePage() {
                 price={book.price}
                 imageUri={book.coverImageUrl}
                 type={book.type}
+                ownerId={book.ownerId}
+                status={book.status}
               />
             ))}
           </div>
