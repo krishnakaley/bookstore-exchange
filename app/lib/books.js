@@ -2,6 +2,13 @@ import connectDB from '../services/database/mongodb';
 import Books from '../models/booklisting';
 import '../models/User';
 
+// Treat what the user typed as plain text, not as a regex pattern
+const escapeRegex = (text) =>
+  String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Matches text anywhere in a field, ignoring case
+const contains = (text) => ({ $regex: escapeRegex(text), $options: 'i' });
+
 export async function getFeaturedBooks() {
   await connectDB();
 
