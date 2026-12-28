@@ -106,7 +106,7 @@ export default async function BookDetailsPage({ params }) {
           </div>
 
           {/* Stock */}
-          {book.wantedInReturn ? (
+          {book.type === 'exchange' ? (
             <div></div>
           ) : (
             <p className="text- font-bold text-muted mt-3">

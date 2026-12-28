@@ -19,7 +19,10 @@ const genreIs = (genre) => ({
 export async function getFeaturedBooks() {
   await connectDB();
 
-  const books = await Books.aggregate([{ $sample: { size: 8 } }]);
+  const books = await Books.aggregate([
+    { $match: { status: { $nin: ['pending', 'closed'] } } },
+    { $sample: { size: 8 } },
+  ]);
 
   return books.map((book) => ({
     ...book,
@@ -45,7 +48,7 @@ export async function getBooks({
 } = {}) {
   await connectDB();
 
-  const filter = {};
+  const filter = { status: { $nin: ['pending', 'closed'] } };
   if (genre) filter.genre = genreIs(genre);
   if (['like-new', 'good', 'fair'].includes(condition)) {
     filter.condition = condition;
