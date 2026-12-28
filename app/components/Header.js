@@ -145,7 +145,7 @@ export default function Header() {
                     My Listings
                   </Link>
                   <Link
-                    href="/account/profile"
+                    href="/my-exchanges"
                     onClick={closeMenus}
                     className="block px-3 py-2 text-sm rounded hover:bg-paper-2"
                   >

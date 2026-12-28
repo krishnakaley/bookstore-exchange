@@ -7,7 +7,6 @@ import User from "../../../models/User";
 export async function POST(request) {
   try {
     const { name, email, password } = await request.json();
-console.log(name+email+password)
     if (
       typeof name !== "string" ||
       typeof email !== "string" ||
@@ -48,7 +47,6 @@ console.log(name+email+password)
     }
 
     const hashedPassword = await bcrypt.hash(password, 12);
-console.log(hashedPassword)
     const user = await User.create({
       name: name.trim(),
       email: normalizedEmail,

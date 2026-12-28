@@ -1,6 +1,6 @@
 
 import { NextResponse } from "next/server";
-import connectDB from "../../../services/database/db";
+import connectDB from "../../../services/database/mongodb";
 import User from "../../../models/User";
 import { authenticateMobileRequest } from "../../../lib/mobileauth";
 

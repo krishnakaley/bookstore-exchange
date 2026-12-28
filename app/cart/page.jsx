@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 export default function CartPage() {
+  const router = useRouter();
   const [cart, setCart] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -218,9 +220,7 @@ export default function CartPage() {
 
               <button
                 type="button"
-                onClick={() =>
-                  setError('Checkout has not been implemented yet.')
-                }
+                onClick={() => router.push('/checkout')}
                 className="mt-6 w-full rounded-md bg-spine px-4 py-3 font-semibold text-white hover:opacity-90"
               >
                 Proceed to Checkout

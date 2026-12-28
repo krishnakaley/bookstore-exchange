@@ -1,0 +1,44 @@
+'use client';
+
+import { useState } from 'react';
+import { useRouter } from 'next/navigation';
+
+export default function CheckoutPage() {
+  const router = useRouter();
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  async function placeOrder(event) {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    const response = await fetch('/api/orders', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(Object.fromEntries(new FormData(event.currentTarget))),
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      setError(data.error);
+      setBusy(false);
+      return;
+    }
+    window.dispatchEvent(new Event('cartUpdated'));
+    router.push(`/orders/${data.orderId}`);
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-md px-6 py-10">
+      <h1 className="mb-2 font-display text-3xl font-bold">Checkout</h1>
+      <p className="mb-6 text-sm text-muted">Mock checkout: no payment is taken.</p>
+      <form onSubmit={placeOrder} className="space-y-4">
+        <input name="name" required placeholder="Full name" className="w-full rounded-md border border-line bg-white p-3" />
+        <textarea name="address" required placeholder="Shipping address" className="w-full rounded-md border border-line bg-white p-3" />
+        {error && <p className="text-sm text-red-700">{error}</p>}
+        <button disabled={busy} className="w-full rounded-md bg-spine py-3 font-semibold text-white disabled:opacity-50">
+          {busy ? 'Placing order...' : 'Place Order'}
+        </button>
+      </form>
+    </main>
+  );
+}

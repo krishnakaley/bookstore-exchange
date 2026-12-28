@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../api/auth/[...nextauth]/route';
 import AddToCartButton from '../components/AddToCartButton';
+
 export default async function BookCard({
   id,
   title,
@@ -20,6 +21,9 @@ export default async function BookCard({
     pending: 'text-yellow-700 border-yellow-700',
     closed: 'text-red-600 border-red-600',
   };
+  const buttonClass =
+    'bg-spine hover:bg-spine-dark text-white text-sm font-semibold px-3 py-1.5 rounded-md transition-colors';
+
   return (
     <div className="w-full sm:min-w-60 max-w-75">
       <div className="group flex flex-col bg-white rounded-lg border border-line overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
@@ -68,19 +72,13 @@ export default async function BookCard({
           </span>
 
           {isOwner ? (
-            <Link
-              href={`/editListing/${id}`}
-              className="bg-spine hover:bg-spine-dark text-white text-sm font-semibold px-3 py-1.5 rounded-md transition-colors"
-            >
+            <Link href={`/editListing/${id}`} className={buttonClass}>
               Edit
             </Link>
           ) : isExchange ? (
-            <button
-              type="button"
-              className="bg-spine hover:bg-spine-dark text-white text-sm font-semibold px-3 py-1.5 rounded-md transition-colors"
-            >
+            <Link href={`/books-items/${id}`} className={buttonClass}>
               Request
-            </button>
+            </Link>
           ) : (
             <AddToCartButton bookId={id} />
           )}

@@ -20,7 +20,11 @@ export default function ExchangeRequestForm({ requestedBookId }) {
           throw new Error(data.error || 'Failed to fetch your books.');
         }
 
-        setMyBooks(Array.isArray(data) ? data : []);
+        setMyBooks(
+          Array.isArray(data)
+            ? data.filter((b) => b.type === 'exchange' && b.status === 'open')
+            : []
+        );
       } catch (error) {
         setResult(error.message);
       } finally {
