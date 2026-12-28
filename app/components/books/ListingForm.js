@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { useSession } from 'next-auth/react';
 import FormInput from './FormInput';
+import { GENRES } from '../../lib/genres';
 import { uploadImage } from '../../lib/uploadImage';
 
 export default function ListingForm({ book = null }) {
@@ -165,14 +166,32 @@ export default function ListingForm({ book = null }) {
             value={formData.author}
             onChange={handleChange}
           />
-          <FormInput
-            id="genre"
-            name="genre"
-            label="GENRE"
-            value={formData.genre}
-            onChange={handleChange}
-            placeholder="e.g. Fiction, Romance, Mystery"
-          />
+          <div className="mb-5">
+            <label
+              htmlFor="genre"
+              className="block text-xs font-medium text-gray-700 mb-2"
+            >
+              GENRE
+            </label>
+            <select
+              id="genre"
+              name="genre"
+              value={formData.genre}
+              onChange={handleChange}
+              className="w-full h-9 border border-gray-400 px-3 text-sm bg-white outline-none focus:border-gray-700"
+            >
+              <option value="">Select</option>
+              {/* Keep a genre typed before this list existed */}
+              {book?.genre && !GENRES.includes(book.genre) && (
+                <option value={book.genre}>{book.genre}</option>
+              )}
+              {GENRES.map((name) => (
+                <option key={name} value={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="mb-5">
             <label
               htmlFor="description"

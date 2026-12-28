@@ -96,6 +96,7 @@ export default async function Home() {
                 type={book.type}
                 ownerId={book.ownerId}
                 status={book.status}
+                stock={book.stock}
               />
             ))}
           </div>
