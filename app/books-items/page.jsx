@@ -62,6 +62,7 @@ export default async function BookItems({ searchParams }) {
                 type={book.type}
                 ownerId={book.ownerId}
                 status={book.status}
+                stock={book.stock}
               />
             ))}
           </div>

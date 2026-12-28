@@ -12,6 +12,7 @@ export default async function BookCard({
   type,
   ownerId,
   status,
+  stock,
 }) {
   const session = await getServerSession(authOptions);
   const isExchange = type === 'exchange';
@@ -81,6 +82,8 @@ export default async function BookCard({
             </Link>
           ) : status === 'pending' || status === 'closed' ? (
             <span className="text-muted text-sm">Unavailable</span>
+          ) : !(stock > 0) ? (
+            <span className="text-muted text-sm">Sold out</span>
           ) : (
             <AddToCartButton bookId={id} />
           )}
