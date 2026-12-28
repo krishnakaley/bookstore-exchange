@@ -74,9 +74,16 @@ export async function POST(request) {
 
     const book = await Book.findById(bookId);
 
-    if (!book || book.type !== 'new') {
+    if (!book || book.type !== 'new' || book.status !== 'open') {
       return NextResponse.json(
         { message: 'Only available new books can be added to the cart.' },
+        { status: 400 }
+      );
+    }
+
+    if (String(book.ownerId) === userId) {
+      return NextResponse.json(
+        { message: 'You cannot buy your own book.' },
         { status: 400 }
       );
     }
@@ -160,7 +167,13 @@ export async function PATCH(request) {
 
     const book = await Book.findById(bookId);
 
-    if (!book || book.type !== 'new' || quantity > book.stock) {
+    if (
+      !book ||
+      book.type !== 'new' ||
+      book.status !== 'open' ||
+      String(book.ownerId) === userId ||
+      quantity > book.stock
+    ) {
       return NextResponse.json(
         { message: 'Requested quantity is not available.' },
         { status: 400 }

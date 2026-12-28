@@ -125,7 +125,9 @@ export default async function BookDetailsPage({ params }) {
 
           {/* Action */}
           {book.type !== 'exchange' ? (
-            book.stock > 0 && (
+            book.stock > 0 &&
+            !['pending', 'closed'].includes(book.status) &&
+            userId !== String(book.ownerId?._id) && (
               <div className="mt-6">
                 <AddToCartButton bookId={String(book._id)} />
               </div>
