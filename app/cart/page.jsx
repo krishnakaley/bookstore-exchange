@@ -3,9 +3,11 @@
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 
 export default function CartPage() {
   const router = useRouter();
+  const { data: session } = useSession();
   const [cart, setCart] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -38,6 +40,9 @@ export default function CartPage() {
               item.bookId.imageUri ||
               '/placeholder.png',
             quantity: item.quantity,
+            type: item.bookId.type,
+            status: item.bookId.status,
+            ownerId: item.bookId.ownerId,
           }))
       );
     } catch (err) {
@@ -95,6 +100,22 @@ export default function CartPage() {
     (sum, item) => sum + item.price * item.quantity,
     0
   );
+
+  // Why an item cannot be bought, or '' when it can
+  const problemWith = (item) => {
+    if (
+      item.type !== 'new' ||
+      item.status === 'pending' ||
+      item.status === 'closed' ||
+      item.stock < 1 ||
+      item.ownerId === session?.user?.id
+    ) {
+      return 'No longer available. Please remove it.';
+    }
+    if (item.quantity > item.stock) return `Only ${item.stock} left. Please reduce the quantity.`;
+    return '';
+  };
+  const blocked = cart.some(problemWith);
 
   if (loading) {
     return (
@@ -155,6 +176,12 @@ export default function CartPage() {
 
                     <p className="text-sm text-muted">{item.author}</p>
 
+                    {problemWith(item) && (
+                      <p className="mt-1 text-sm font-semibold text-red-700">
+                        {problemWith(item)}
+                      </p>
+                    )}
+
                     <p className="mt-2 font-mono font-semibold text-spine">
                       Rs. {item.price.toFixed(2)}
                     </p>
@@ -165,7 +192,10 @@ export default function CartPage() {
                           type="button"
                           disabled={item.quantity <= 1}
                           onClick={() =>
-                            updateQuantity(item.id, item.quantity - 1)
+                            updateQuantity(
+                              item.id,
+                              Math.max(1, Math.min(item.quantity - 1, item.stock))
+                            )
                           }
                           className="px-3 py-1.5 disabled:opacity-40"
                         >
@@ -221,7 +251,8 @@ export default function CartPage() {
               <button
                 type="button"
                 onClick={() => router.push('/checkout')}
-                className="mt-6 w-full rounded-md bg-spine px-4 py-3 font-semibold text-white hover:opacity-90"
+                disabled={blocked}
+                className="mt-6 w-full rounded-md bg-spine px-4 py-3 font-semibold text-white hover:opacity-90 disabled:opacity-50"
               >
                 Proceed to Checkout
               </button>

@@ -22,7 +22,7 @@ const providers = [
       });
 
       if (!user || !user.password) {
-        throw new Error('No user found with this email.');
+        throw new Error('Invalid email or password.');
       }
 
       const passwordMatches = await bcrypt.compare(
@@ -38,8 +38,8 @@ const providers = [
         };
       }
 
-      // 6. Fail if password is wrong
-      throw new Error('Invalid password.');
+      // Same message as above, so it does not reveal which emails are registered
+      throw new Error('Invalid email or password.');
     },
   }),
 ];
