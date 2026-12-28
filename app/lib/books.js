@@ -59,8 +59,12 @@ export async function getBookDetails({ id }) {
   return book;
 }
 
-// Open exchange listings, optionally filtered by title/author and genre
-export async function getExchangeBooks({ search = '', genre = '' } = {}) {
+// Open exchange listings, optionally filtered by title/author, genre and condition
+export async function getExchangeBooks({
+  search = '',
+  genre = '',
+  condition = '',
+} = {}) {
   await connectDB();
 
   // Treat what the user typed as plain text, not as a regex pattern
@@ -71,6 +75,9 @@ export async function getExchangeBooks({ search = '', genre = '' } = {}) {
 
   const filter = { type: 'exchange', status: 'open' };
   if (genre) filter.genre = contains(genre);
+  if (['like-new', 'good', 'fair'].includes(condition)) {
+    filter.condition = condition;
+  }
   if (search) {
     filter.$or = [{ title: contains(search) }, { author: contains(search) }];
   }
