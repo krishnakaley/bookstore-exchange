@@ -1,13 +1,11 @@
 import connectDB from '../services/database/mongodb';
 import Books from '../models/booklisting';
 import '../models/User';
+import { searchFilter, rankBySearch } from './search';
 
-// Treat what the user typed as plain text, not as a regex pattern
+// Treat a genre from the URL as plain text, not as a regex pattern
 const escapeRegex = (text) =>
   String(text).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-
-// Matches text anywhere in a field, ignoring case
-const contains = (text) => ({ $regex: escapeRegex(text), $options: 'i' });
 
 // Matches a whole genre, including one entry of a list like "Fiction, Romance",
 // so "Fiction" does not match "Non-Fiction" or "Science Fiction"
@@ -53,17 +51,12 @@ export async function getBooks({
   if (['like-new', 'good', 'fair'].includes(condition)) {
     filter.condition = condition;
   }
-  if (search) {
-    filter.$or = [
-      { title: contains(search) },
-      { author: contains(search) },
-      { genre: contains(search) },
-    ];
-  }
+  const words = searchFilter(search);
+  if (words) filter.$and = words;
 
   const books = await Books.find(filter).lean();
 
-  return books.map((book) => ({
+  return rankBySearch(books, search).map((book) => ({
     ...book,
     id: book._id.toString(),
   }));
@@ -91,11 +84,10 @@ export async function getExchangeBooks({
   if (['like-new', 'good', 'fair'].includes(condition)) {
     filter.condition = condition;
   }
-  if (search) {
-    filter.$or = [{ title: contains(search) }, { author: contains(search) }];
-  }
+  const words = searchFilter(search);
+  if (words) filter.$and = words;
 
   const books = await Books.find(filter).sort({ createdAt: -1 }).lean();
 
-  return books.map((book) => ({ ...book, id: book._id.toString() }));
+  return rankBySearch(books, search).map((book) => ({ ...book, id: book._id.toString() }));
 }

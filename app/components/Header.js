@@ -1,16 +1,13 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, Suspense } from 'react';
 import Link from 'next/link';
+import Form from 'next/form';
 import { useSession } from 'next-auth/react';
 import { signOut } from 'next-auth/react';
-import { usePathname } from 'next/navigation';
-
-const NAV_LINKS = [
-  { href: '/', label: 'Home' },
-  { href: '/books-items', label: 'Browse' },
-  { href: '/exchange', label: 'Exchange' },
-];
+import { usePathname, useSearchParams } from 'next/navigation';
+import { GENRES } from '../lib/genres';
+import { genreHref } from '../lib/groupByGenre';
 
 const ACCOUNT_LINKS = [
   { href: '/account', label: 'Dashboard' },
@@ -20,6 +17,33 @@ const ACCOUNT_LINKS = [
   { href: '/my-exchanges', label: 'My Requests' },
   { href: '/account/profile', label: 'Profile' },
 ];
+
+// Search box with a genre picker. It shows the current search on the results page.
+function SearchBar() {
+  const params = useSearchParams();
+  const search = params.get('search') || '';
+  const genre = params.get('genre') || '';
+
+  return (
+    <Form
+      key={`${search}|${genre}`}
+      action="/books-items"
+      role="search"
+      className="flex h-12 w-full items-center gap-1 rounded-full border border-line bg-white p-1 text-ink shadow-sm focus-within:border-spine"
+    >
+      <select name="genre" defaultValue={genre} aria-label="Shelf to search" className="h-full max-w-28 rounded-l-full bg-paper-2 pl-3 pr-1 font-display text-sm italic sm:max-w-40">
+        <option value="">All shelves</option>
+        {GENRES.map((name) => (
+          <option key={name} value={name}>{name}</option>
+        ))}
+      </select>
+      <input name="search" defaultValue={search} placeholder="Which book are you after?" aria-label="Search books or authors" className="min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" />
+      <button type="submit" className="h-full rounded-full bg-spine px-4 font-display text-sm font-semibold text-white hover:bg-spine-dark sm:px-6">
+        Find<span className="hidden sm:inline"> a book</span>
+      </button>
+    </Form>
+  );
+}
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -103,178 +127,142 @@ export default function Header() {
   const cartTotal = loggedIn ? cartCount : 0;
   const waiting = loggedIn ? requestCount : 0;
 
-  const isActive = (href) =>
-    href === '/' ? pathname === '/' : pathname.startsWith(href);
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      setAccountOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, []);
 
   const closeMenus = () => {
     setMobileOpen(false);
     setAccountOpen(false);
   };
 
-  const circle =
-    'relative flex h-9 w-9 items-center justify-center rounded-full border border-white/30 hover:bg-white/10';
   const badge =
-    'absolute -top-1 -right-1 flex h-4 w-4 items-center justify-center rounded-full bg-mustard font-mono text-[10px] font-bold text-spine-dark';
-  const menuLink =
-    'block border-b border-[#3A5545] py-2.5 text-sm text-[#E7E1CE]';
+    'absolute -top-2 -right-2 flex h-5 min-w-5 items-center justify-center rounded-full bg-mustard px-1 font-mono text-[11px] font-bold text-spine-dark';
+  const strip =
+    'shrink-0 rounded-full px-3 py-1.5 text-muted transition-colors hover:bg-paper-2 hover:text-ink';
+  const drawerLink = 'block px-5 py-2.5 text-sm hover:bg-paper-2';
 
   return (
-    <header
-      ref={headerRef}
-      className="sticky top-0 z-40 border-b-[3px] border-spine-dark bg-spine text-white"
-    >
-      <div className="mx-auto grid max-w-[1120px] grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 py-3 md:px-6">
-        {/* Left: menu button on mobile, logo from tablet up */}
-        <div className="flex items-center">
-          <button
-            className="text-2xl leading-none md:hidden"
-            onClick={() => setMobileOpen((v) => !v)}
-            aria-label="Toggle menu"
-            aria-expanded={mobileOpen}
-          >
-            ☰
-          </button>
-          <Link
-            href="/"
-            className="hidden items-center gap-2 font-display text-xl font-bold md:flex"
-          >
-            📚 BookSwap
+    <header ref={headerRef} className="sticky top-0 z-40 border-b border-line bg-paper text-ink">
+      {/* Main bar */}
+      <div>
+        <div className="mx-auto flex max-w-[1280px] flex-wrap items-center gap-x-5 gap-y-2 px-4 py-3">
+          <Link href="/" onClick={closeMenus} className="font-display text-2xl font-bold text-spine">
+            📚 Book<span className="italic">Swap</span>
           </Link>
-        </div>
 
-        {/* Centre: logo on mobile, links from tablet up */}
-        <div className="flex justify-center">
-          <Link
-            href="/"
-            onClick={closeMenus}
-            className="flex items-center gap-2 font-display text-lg font-bold md:hidden"
-          >
-            📚 BookSwap
-          </Link>
-          <nav className="hidden gap-6 text-sm md:flex">
-            {NAV_LINKS.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                onClick={closeMenus}
-                className={
-                  isActive(l.href)
-                    ? 'font-bold text-white'
-                    : 'text-[#E7E1CE] hover:text-white'
-                }
-              >
-                {l.label}
+          <div className="order-last w-full md:order-none md:w-auto md:flex-1">
+            <Suspense fallback={<div className="h-12 rounded-full border border-line bg-white" />}>
+              <SearchBar />
+            </Suspense>
+          </div>
+
+          <div className="ml-auto flex items-center gap-5">
+            {loggedIn ? (
+              <div className="relative">
+                <button onClick={() => setAccountOpen((v) => !v)} aria-expanded={accountOpen} className="text-left text-sm leading-tight">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-spine font-display font-bold text-white" title={session.user.name}>
+                    {(session.user.name || '?').charAt(0).toUpperCase()}
+                  </span>
+                  <span className="sr-only">Account menu</span>
+                </button>
+                {accountOpen && (
+                  <div className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[190px] rounded-lg border border-line bg-white p-1.5 text-ink shadow-lg">
+                    {ACCOUNT_LINKS.map((l) => (
+                      <Link key={l.href} href={l.href} onClick={closeMenus} className="block rounded px-3 py-2 text-sm hover:bg-paper-2">
+                        {l.label}
+                      </Link>
+                    ))}
+                    <hr className="my-1 border-line" />
+                    <button onClick={() => signOut({ callbackUrl: '/login' })} className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-paper-2">
+                      Log Out
+                    </button>
+                  </div>
+                )}
+              </div>
+            ) : (
+              status === 'unauthenticated' && (
+                <Link href="/login" onClick={closeMenus} className="text-sm font-semibold">
+                  Log In
+                </Link>
+              )
+            )}
+            {loggedIn && (
+              <Link href="/my-exchanges" onClick={closeMenus} className="relative text-xl" aria-label={`Exchange requests: ${waiting} waiting`}>
+                🔔
+                {waiting > 0 && <span className={badge}>{waiting}</span>}
               </Link>
-            ))}
-          </nav>
-        </div>
-
-        {/* Right: requests, cart, account */}
-        <div className="flex items-center justify-end gap-2.5">
-          {loggedIn && (
-            <Link
-              href="/my-exchanges"
-              onClick={closeMenus}
-              className={circle}
-              aria-label={`Exchange requests: ${waiting} waiting`}
-            >
-              🔔
-              {waiting > 0 && <span className={badge}>{waiting}</span>}
+            )}
+            <Link href="/cart" onClick={closeMenus} className="relative flex items-center gap-1.5 text-sm font-semibold" aria-label={`Cart: ${cartTotal}`}>
+              <span className="text-2xl">🛒</span>
+              <span className="hidden sm:inline">Cart</span>
+              {cartTotal > 0 && <span className={badge}>{cartTotal}</span>}
             </Link>
-          )}
-          <Link
-            href="/cart"
-            onClick={closeMenus}
-            className={`${circle} lg:hidden`}
-            aria-label={`Cart: ${cartTotal}`}
-          >
-            🛒
-            {cartTotal > 0 && <span className={badge}>{cartTotal}</span>}
-          </Link>
-          <Link
-            href="/cart"
-            onClick={closeMenus}
-            className="hidden whitespace-nowrap text-sm lg:block"
-          >
-            🛒 Cart ({cartTotal})
-          </Link>
-
-          {loggedIn ? (
-            <div className="relative hidden md:block">
-              <button
-                onClick={() => setAccountOpen((v) => !v)}
-                className="rounded-full border border-white/30 px-4 py-1.5 text-sm font-semibold hover:bg-white/10"
-                aria-expanded={accountOpen}
-              >
-                Account ▾
-              </button>
-              {accountOpen && (
-                <div className="absolute right-0 top-[calc(100%+8px)] z-50 min-w-[190px] rounded-lg border border-line bg-white p-1.5 text-ink shadow-lg">
-                  <p className="px-3 py-1.5 text-xs text-muted">
-                    {session.user.name}
-                  </p>
-                  {ACCOUNT_LINKS.map((l) => (
-                    <Link
-                      key={l.href}
-                      href={l.href}
-                      onClick={closeMenus}
-                      className="block rounded px-3 py-2 text-sm hover:bg-paper-2"
-                    >
-                      {l.label}
-                    </Link>
-                  ))}
-                  <hr className="my-1 border-line" />
-                  <button
-                    onClick={() => signOut({ callbackUrl: '/login' })}
-                    className="block w-full rounded px-3 py-2 text-left text-sm hover:bg-paper-2"
-                  >
-                    Log Out
-                  </button>
-                </div>
-              )}
-            </div>
-          ) : (
-            status === 'unauthenticated' && (
-              <Link
-                href="/login"
-                onClick={closeMenus}
-                className="hidden rounded-full bg-mustard px-4 py-1.5 text-sm font-semibold text-spine-dark hover:bg-mustard-dark md:block"
-              >
-                Log In
-              </Link>
-            )
-          )}
+          </div>
         </div>
       </div>
 
+      {/* Genre links */}
+      <nav aria-label="Genres">
+        <div className="mx-auto flex max-w-[1280px] items-center gap-1 overflow-x-auto whitespace-nowrap px-3 pb-2 text-sm">
+          <button onClick={() => setMobileOpen(true)} aria-expanded={mobileOpen} className={`${strip} font-semibold`}>
+            ☰ Menu
+          </button>
+          <Link href="/books-items" className={strip}>Browse</Link>
+          <Link href="/exchange" className={strip}>Exchange</Link>
+          <span aria-hidden="true" className="mx-1 h-4 w-px shrink-0 bg-line" />
+          {GENRES.map((name) => (
+            <Link key={name} href={genreHref(name)} className={strip}>{name}</Link>
+          ))}
+          <Link href="/newListing" className="ml-auto shrink-0 rounded-full border border-spine px-4 py-1.5 font-semibold text-spine hover:bg-spine hover:text-white">
+            Swap or sell
+          </Link>
+        </div>
+      </nav>
+
+      {/* Side drawer */}
       {mobileOpen && (
-        <div className="bg-spine-dark px-5 pb-4 pt-2 md:hidden">
-          {[
-            ...NAV_LINKS,
-            ...(loggedIn
+        <div className="fixed inset-0 z-50 flex">
+          <div className="h-full w-72 max-w-[85%] overflow-y-auto bg-white pb-8 text-ink shadow-xl">
+            <div className="flex items-center justify-between bg-spine-dark px-5 py-4 text-white">
+              <span className="font-semibold">{loggedIn ? `Hello, ${session.user.name}` : 'Welcome'}</span>
+              <button onClick={closeMenus} aria-label="Close menu" className="text-xl">✕</button>
+            </div>
+
+            <h2 className="px-5 pt-4 pb-1 font-semibold">Shop by genre</h2>
+            {GENRES.map((name) => (
+              <Link key={name} href={genreHref(name)} onClick={closeMenus} className={drawerLink}>{name}</Link>
+            ))}
+
+            <h2 className="border-t border-line px-5 pt-4 pb-1 font-semibold">Discover</h2>
+            <Link href="/" onClick={closeMenus} className={drawerLink}>Home</Link>
+            <Link href="/books-items" onClick={closeMenus} className={drawerLink}>All books</Link>
+            <Link href="/exchange" onClick={closeMenus} className={drawerLink}>Exchange</Link>
+            <Link href="/newListing" onClick={closeMenus} className={drawerLink}>Sell a book</Link>
+
+            <h2 className="border-t border-line px-5 pt-4 pb-1 font-semibold">Your account</h2>
+            {(loggedIn
               ? ACCOUNT_LINKS
               : [
                   { href: '/login', label: 'Log In' },
                   { href: '/register', label: 'Register' },
-                ]),
-          ].map((l) => (
-            <Link
-              key={l.href}
-              href={l.href}
-              onClick={closeMenus}
-              className={menuLink}
-            >
-              {l.label}
-            </Link>
-          ))}
-          {loggedIn && (
-            <button
-              onClick={() => signOut({ callbackUrl: '/login' })}
-              className="py-2.5 text-sm text-[#E7E1CE]"
-            >
-              Log Out
-            </button>
-          )}
+                ]
+            ).map((l) => (
+              <Link key={l.href} href={l.href} onClick={closeMenus} className={drawerLink}>{l.label}</Link>
+            ))}
+            {loggedIn && (
+              <button onClick={() => signOut({ callbackUrl: '/login' })} className={`${drawerLink} w-full text-left`}>
+                Log Out
+              </button>
+            )}
+          </div>
+          <button aria-label="Close menu" onClick={closeMenus} className="flex-1 bg-black/50" />
         </div>
       )}
     </header>

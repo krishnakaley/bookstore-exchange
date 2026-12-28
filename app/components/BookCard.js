@@ -26,10 +26,10 @@ export default async function BookCard({
     'bg-spine hover:bg-spine-dark text-white text-sm font-semibold px-3 py-1.5 rounded-md transition-colors';
 
   return (
-    <div className="w-full sm:min-w-60 max-w-75">
-      <div className="group flex flex-col bg-white rounded-lg border border-line overflow-hidden transition hover:-translate-y-0.5 hover:shadow-lg">
+    <div className="flex w-full">
+      <div className="group flex w-full min-w-0 flex-col bg-white rounded-lg border border-line overflow-hidden transition hover:shadow-lg">
         <Link href={`/books-items/${id}`}>
-          <div className="relative h-[280px] overflow-hidden flex items-center justify-center">
+          <div className="relative h-56 overflow-hidden flex items-center justify-center">
             {/* Blurred background */}
             <img
               src={imageUri}
@@ -67,7 +67,7 @@ export default async function BookCard({
           </div>
         </Link>
 
-        <div className="p-3.5 pt-0 flex items-center justify-between mt-auto">
+        <div className="p-3.5 pt-0 flex flex-wrap items-center justify-between gap-2 mt-auto">
           <span className="font-mono font-semibold text-spine text-[13.5px]">
             {isExchange ? 'Swap' : `Rs. ${Number(price || 0).toFixed(2)}`}
           </span>
