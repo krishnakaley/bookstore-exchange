@@ -9,6 +9,11 @@ const BookSchema = new mongoose.Schema(
     coverImageUrl: String,
     stock: Number,
     genre: String,
+    condition: {
+      type: String,
+      enum: ['', 'like-new', 'good', 'fair'],
+      default: '',
+    },
     status: {
       type: String,
       enum: ['open', 'pending', 'closed'],
