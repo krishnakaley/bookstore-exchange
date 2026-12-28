@@ -1,4 +1,9 @@
+import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '../../api/auth/[...nextauth]/route';
+import AddToCartButton from '../../components/AddToCartButton';
+import ExchangeRequestForm from '../../components/ExchangeRequestForm';
 import { getBookDetails } from '../../lib/books';
 
 export default async function BookDetailsPage({ params }) {
@@ -11,6 +16,8 @@ export default async function BookDetailsPage({ params }) {
   if (!book) {
     notFound();
   }
+  const session = await getServerSession(authOptions);
+  const userId = session?.user?.id;
   const STAMP_CLASS = {
     open: 'stamp-open',
     pending: 'stamp-pending',
@@ -116,13 +123,22 @@ export default async function BookDetailsPage({ params }) {
             </div>
           </div>
 
-          {/* Button */}
-          <button
-            disabled={book.stock <= 0 && book.type !== 'exchange'}
-            className="mt-6 bg-spine hover:bg-spine-dark disabled:bg-gray-400 text-white font-semibold px-5 py-3 rounded-md transition-colors"
-          >
-            {book.type === 'exchange' ? 'Request Exchange' : 'Add to Cart'}
-          </button>
+          {/* Action */}
+          {book.type !== 'exchange' ? (
+            book.stock > 0 && (
+              <div className="mt-6">
+                <AddToCartButton bookId={String(book._id)} />
+              </div>
+            )
+          ) : book.status !== 'open' ? (
+            <p className="mt-6 text-muted">No longer available.</p>
+          ) : !userId ? (
+            <Link href="/login" className="mt-6 underline">Log in to request an exchange</Link>
+          ) : userId === String(book.ownerId?._id) ? (
+            <p className="mt-6 text-muted">This is your listing.</p>
+          ) : (
+            <ExchangeRequestForm requestedBookId={String(book._id)} />
+          )}
         </div>
       </div>
     </div>

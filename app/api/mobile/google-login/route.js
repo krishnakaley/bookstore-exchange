@@ -14,6 +14,11 @@ export async function POST(request) {
   try {
     const { idToken } = await request.json();
 
+    const googleAudience = process.env.GOOGLE_CLIENT_ID || process.env.GOOGLE_ID;
+    if (!googleAudience) {
+      return NextResponse.json({ message: 'Google login is not configured' }, { status: 500 });
+    }
+
     if (!idToken) {
       return NextResponse.json(
         { message: 'Google ID token is required' },
@@ -23,7 +28,7 @@ export async function POST(request) {
 
     const ticket = await googleClient.verifyIdToken({
       idToken,
-      audience: process.env.GOOGLE_CLIENT_ID,
+      audience: googleAudience,
     });
 
     const payload = ticket.getPayload();

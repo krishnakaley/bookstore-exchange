@@ -28,6 +28,7 @@ export async function getBooks(search = '') {
 
   console.log("GET BOOKS SEARCH:", search);
 
+  search = String(search).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const query = search
     ? {
         $or: [

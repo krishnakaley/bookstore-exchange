@@ -1,27 +1,16 @@
 import { NextResponse } from 'next/server';
-import { getServerSession } from 'next-auth';
 import mongoose from 'mongoose';
 
-import { authOptions } from '../auth/[...nextauth]/route';
+import { getUserId } from '../../lib/getUserId';
 import connectDB from '../../services/database/mongodb';
 import Book from '../../models/booklisting';
 import Cart from '../../models/cart';
 
 
-async function getUserId() {
-  const session = await getServerSession(authOptions);
-
-  if (!session?.user?.id) {
-    return null;
-  }
-
-  return session.user.id;
-}
-
 // GET: Fetch the logged-in user's cart
-export async function GET() {
+export async function GET(request) {
   try {
-    const userId = await getUserId();
+    const userId = await getUserId(request);
 
     if (!userId) {
       return NextResponse.json(
@@ -50,7 +39,7 @@ export async function GET() {
 // POST: Add a book to the cart
 export async function POST(request) {
   try {
-    const userId = await getUserId();
+    const userId = await getUserId(request);
 
     if (!userId) {
       return NextResponse.json(
@@ -136,7 +125,7 @@ export async function POST(request) {
 // PATCH: Update an item's quantity
 export async function PATCH(request) {
   try {
-    const userId = await getUserId();
+    const userId = await getUserId(request);
 
     if (!userId) {
       return NextResponse.json(
@@ -206,7 +195,7 @@ export async function PATCH(request) {
 // DELETE: Remove a book from the cart
 export async function DELETE(request) {
   try {
-    const userId = await getUserId();
+    const userId = await getUserId(request);
 
     if (!userId) {
       return NextResponse.json(

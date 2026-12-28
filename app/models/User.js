@@ -12,9 +12,9 @@ const UserSchema = new mongoose.Schema({
   },
   password: {
     type: String,
-    required: true,
-    select: false, 
+    select: false,
   },
+  image: String,
 });
 
 export default mongoose.models.User || mongoose.model('User', UserSchema);
