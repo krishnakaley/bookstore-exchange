@@ -4,6 +4,7 @@ import { MongoDBAdapter } from '@auth/mongodb-adapter';
 import GithubProvider from 'next-auth/providers/github';
 import GoogleProvider from 'next-auth/providers/google';
 import clientPromise from '../../../services/database/db';
+import { DB_NAME } from '../../../services/database/dbName';
 import bcrypt from 'bcryptjs';
 const providers = [
   CredentialsProvider({
@@ -14,7 +15,7 @@ const providers = [
     },
     async authorize(credentials) {
       const client = await clientPromise;
-      const db = client.db();
+      const db = client.db(DB_NAME);
 
       const user = await db.collection('users').findOne({
         email: credentials?.email?.toLowerCase(),
@@ -62,7 +63,7 @@ if (process.env.GITHUB_ID && process.env.GITHUB_SECRET) {
 }
 
 export const authOptions = {
-  adapter: MongoDBAdapter(clientPromise),
+  adapter: MongoDBAdapter(clientPromise, { databaseName: DB_NAME }),
   secret: process.env.NEXTAUTH_SECRET,
   providers,
   pages: {

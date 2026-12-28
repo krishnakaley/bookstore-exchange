@@ -1,4 +1,5 @@
 import mongoose from 'mongoose';
+import { DB_NAME } from './dbName';
 
 if (!process.env.MONGODB_URI) {
   throw new Error('Invalid/Missing environment variable: "MONGODB_URI"');
@@ -20,7 +21,7 @@ async function connectDB() {
   if (!cached.promise) {
     cached.promise = mongoose
       .connect(MONGODB_URI, {
-        dbName: 'bookswap',
+        dbName: DB_NAME,
         bufferCommands: false,
       })
       .then((mongooseInstance) => mongooseInstance);

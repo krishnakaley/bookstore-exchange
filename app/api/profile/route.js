@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../auth/[...nextauth]/route';
 import clientPromise from '../../services/database/db';
+import { DB_NAME } from '../../services/database/dbName';
 import { ObjectId } from 'mongodb';
 
 export async function PATCH(request) {
@@ -24,7 +25,7 @@ export async function PATCH(request) {
     }
 
     const client = await clientPromise;
-    const db = client.db();
+    const db = client.db(DB_NAME);
 
     await db.collection('users').updateOne(
       { _id: new ObjectId(session.user.id) },
