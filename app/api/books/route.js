@@ -21,13 +21,14 @@ export async function POST(request) {
       coverImagePublicId,
       stock,
       genre,
+      condition,
       type,
-      wantedInReturn
+      wantedInReturn,
     } = await request.json();
 
     if (!title || !description || !coverImageUrl || price === undefined) {
       return Response.json(
-        { error: "Missing required field." },
+        { error: 'Missing required field.' },
         { status: 400 }
       );
     }
@@ -41,7 +42,10 @@ export async function POST(request) {
       !String(coverImageUrl).includes(coverImagePublicId) ||
       (await imageInUse(coverImagePublicId))
     ) {
-      return Response.json({ error: 'Please upload a new cover image.' }, { status: 400 });
+      return Response.json(
+        { error: 'Please upload a new cover image.' },
+        { status: 400 }
+      );
     }
 
     const newListing = await Book.create({
@@ -53,6 +57,7 @@ export async function POST(request) {
       coverImagePublicId,
       stock,
       genre,
+      condition,
       type,
       wantedInReturn,
       ownerId: session.user.id,
@@ -60,17 +65,16 @@ export async function POST(request) {
 
     return Response.json(
       {
-        message: "Book listed successfully!",
+        message: 'Book listed successfully!',
         book: newListing,
       },
       { status: 201 }
     );
-
   } catch (error) {
-    console.error("Listing Error:", error);
+    console.error('Listing Error:', error);
 
     return Response.json(
-      { error: "An unexpected error occurred." },
+      { error: 'An unexpected error occurred.' },
       { status: 500 }
     );
   }
