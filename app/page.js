@@ -1,107 +1,107 @@
 import Link from 'next/link';
-import BookCard from './components/BookCard';
-import { getFeaturedBooks } from './lib/books';
 import { getServerSession } from 'next-auth';
+import BookCard from './components/BookCard';
+import BookShelf from './components/BookShelf';
+import { getBooks } from './lib/books';
+import { groupByGenre, genreHref } from './lib/groupByGenre';
 import { authOptions } from './api/auth/[...nextauth]/route';
+
+const card = (book) => (
+  <BookCard
+    key={book.id}
+    id={book.id}
+    title={book.title}
+    author={book.author}
+    price={book.price}
+    imageUri={book.coverImageUrl}
+    type={book.type}
+    ownerId={book.ownerId}
+    status={book.status}
+    stock={book.stock}
+  />
+);
+
 export default async function Home() {
-  const books = await getFeaturedBooks();
+  const books = await getBooks();
+  books.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
   const session = await getServerSession(authOptions);
+  const groups = groupByGenre(books);
+  const genreGroups = groups.filter((group) => !group.isOther);
+  const exchange = books.filter((book) => book.type === 'exchange');
 
   return (
-    <>
-      {/* ---------- Hero ---------- */}
-      <section className="text-center px-6 py-16">
-        <h1 className="font-display text-4xl md:text-5xl font-semibold max-w-xl mx-auto mb-4 leading-tight">
-          Buy new books. <em className="text-spine not-italic">Exchange</em> old
-          ones.
-        </h1>
-        <p className="text-muted text-base max-w-md mx-auto mb-6">
-          A marketplace for readers — shop new titles or trade the books already
-          on your shelf for something new to you.
-        </p>
-
-        {books.length > 0 && (
-          <div className="flex gap-3 justify-center">
-            {session ? (
-              <>
-                <Link
-                  href="/books-items"
-                  className="bg-spine hover:bg-spine-dark text-white rounded-md px-5 py-3 text-sm font-semibold transition-colors"
-                >
-                  Browse Books
-                </Link>
-
-                <Link
-                  href="/newListing"
-                  className="border-2 border-spine text-spine hover:bg-spine hover:text-white rounded-md px-5 py-3 text-sm font-semibold transition-colors"
-                >
-                  List a Book
-                </Link>
-              </>
-            ) : (
-              <>
-                <Link
-                  href="/books-items"
-                  className="bg-spine hover:bg-spine-dark text-white rounded-md px-5 py-3 text-sm font-semibold transition-colors"
-                >
-                  Browse Books
-                </Link>
-
-                <Link
-                  href="/login"
-                  className="border-2 border-spine text-spine hover:bg-spine hover:text-white rounded-md px-5 py-3 text-sm font-semibold transition-colors"
-                >
-                  List a Book
-                </Link>
-              </>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* ---------- Featured Books ---------- */}
-      <section className="max-w-[1120px] w-full mx-auto px-6 pb-20">
-        <h2 className="font-display text-xl font-semibold mb-4">
-          Featured Books
-        </h2>
-
-        {books.length === 0 ? (
-          <div className="text-center py-12 border border-line rounded-lg bg-white">
-            <h3 className="font-display text-lg font-semibold mb-2">
-              No books available yet
-            </h3>
-
-            <p className="text-muted text-sm mb-5">
-              Be the first to list a book and help grow our community.
-            </p>
-
+    <div className="w-full pb-10">
+      {/* Banner */}
+      <section className="border-b border-line bg-paper-2 px-6 py-12 md:py-16">
+        <div className="mx-auto max-w-[1280px]">
+          <h1 className="mb-3 max-w-xl text-4xl font-semibold leading-tight md:text-5xl">
+            Buy new books. <span className="italic text-spine">Exchange</span> old ones.
+          </h1>
+          <p className="mb-6 max-w-md text-muted">
+            Shop new titles, or trade the books on your shelf for something new to you.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/books-items" className="rounded-full bg-spine px-6 py-3 text-sm font-semibold text-white hover:bg-spine-dark">
+              Browse Books
+            </Link>
             <Link
-              href={session ? '/newListing' : '/login'}
-              className="inline-block bg-spine hover:bg-spine-dark text-white rounded-md px-5 py-3 text-sm font-semibold transition-colors"
+              href={session ? '/newListing' : '/login?callbackUrl=/newListing'}
+              className="rounded-full border border-spine px-6 py-3 text-sm font-semibold text-spine hover:bg-white"
             >
               List a Book
             </Link>
           </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-15 gap-y-8 justify-items-center">
-            {books.map((book) => (
-              
-              <BookCard
-                key={book.id}
-                id={book.id}
-                title={book.title}
-                author={book.author}
-                price={book.price}
-                imageUri={book.coverImageUrl}
-                type={book.type}
-                ownerId={book.ownerId}
-                status={book.status}
-                stock={book.stock}
-              />
-            ))}
+        </div>
+      </section>
+
+      <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-4 pt-5">
+        {books.length === 0 && (
+          <div className="rounded-lg border border-line bg-white py-12 text-center">
+            <h2 className="mb-2 text-lg font-semibold">No books available yet</h2>
+            <p className="text-sm text-muted">Be the first to list one.</p>
           </div>
         )}
-      </section>
-    </>
+
+        {/* Genre tiles */}
+        {genreGroups.length > 0 && (
+          <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {genreGroups.map((group) => (
+              <div key={group.name} className="flex flex-col rounded-lg border border-line bg-white p-4">
+                <h2 className="mb-3 text-lg font-semibold">{group.name}</h2>
+                <div className="grid grid-cols-2 gap-3">
+                  {group.books.slice(0, 4).map((book) => (
+                    <Link key={book.id} href={`/books-items/${book.id}`} className="group">
+                      <img src={book.coverImageUrl} alt={book.title} className="h-32 w-full rounded bg-paper-2 object-contain p-1 group-hover:opacity-80" />
+                      <span className="mt-1 block truncate text-xs">{book.title}</span>
+                    </Link>
+                  ))}
+                </div>
+                <Link href={genreHref(group.name)} className="mt-auto pt-3 text-sm font-semibold text-spine hover:underline">
+                  Shop {group.name}
+                </Link>
+              </div>
+            ))}
+          </section>
+        )}
+
+        {books.length > 0 && (
+          <BookShelf title="New arrivals" href="/books-items?sort=newest">
+            {books.slice(0, 12).map(card)}
+          </BookShelf>
+        )}
+        {exchange.length > 0 && (
+          <BookShelf title="Swap with readers" href="/exchange">
+            {exchange.slice(0, 12).map(card)}
+          </BookShelf>
+        )}
+        {genreGroups
+          .filter((group) => group.books.length > 1)
+          .map((group) => (
+            <BookShelf key={group.name} title={group.name} href={genreHref(group.name)}>
+              {group.books.slice(0, 12).map(card)}
+            </BookShelf>
+          ))}
+      </div>
+    </div>
   );
 }
