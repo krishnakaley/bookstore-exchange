@@ -50,6 +50,14 @@ export async function DELETE(request, { params }) {
       );
     }
 
+    // Both books in an accepted exchange are part of its record
+    if (await wasTraded(book._id)) {
+      return Response.json(
+        { error: 'This book was already exchanged and cannot be deleted.' },
+        { status: 409 }
+      );
+    }
+
     // Delete Cloudinary image
     if (book.coverImagePublicId && !(await imageInUse(book.coverImagePublicId, book._id))) {
       await cloudinary.uploader.destroy(book.coverImagePublicId);
