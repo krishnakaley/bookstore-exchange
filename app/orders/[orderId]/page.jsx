@@ -18,10 +18,26 @@ export default async function OrderPage({ params }) {
     <main className="mx-auto w-full max-w-lg px-6 py-10">
       <h1 className="mb-4 font-display text-3xl font-bold">Order {order.status}</h1>
       {order.items.map((item) => (
-        <p key={String(item.bookId)} className="flex justify-between py-1">
-          <span>{item.title} × {item.quantity}</span>
-          <span>Rs. {(item.price * item.quantity).toFixed(2)}</span>
-        </p>
+        <div key={String(item.bookId)} className="py-1">
+          <p className="flex justify-between">
+            <span>{item.title} × {item.quantity}</span>
+            <span>Rs. {(item.price * item.quantity).toFixed(2)}</span>
+          </p>
+          {order.buyerEmail && item.sellerId && (
+            <p className="text-sm text-muted">
+              {item.sellerEmail ? (
+                <>
+                  Seller contact:{' '}
+                  <a href={`mailto:${item.sellerEmail}`} className="underline">
+                    {item.sellerEmail}
+                  </a>
+                </>
+              ) : (
+                'Waiting for the seller to share their email.'
+              )}
+            </p>
+          )}
+        </div>
       ))}
       <p className="mt-3 flex justify-between border-t border-line pt-3 font-bold">
         <span>Total</span>

@@ -2,11 +2,16 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import { useSession } from 'next-auth/react';
 
 export default function CheckoutPage() {
   const router = useRouter();
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const { data: session } = useSession();
+  const [typedEmail, setTypedEmail] = useState(null);
+  // Starts as the account email, and can be changed
+  const contactEmail = typedEmail ?? session?.user?.email ?? '';
 
   async function placeOrder(event) {
     event.preventDefault();
@@ -34,6 +39,18 @@ export default function CheckoutPage() {
       <form onSubmit={placeOrder} className="space-y-4">
         <input name="name" required placeholder="Full name" className="w-full rounded-md border border-line bg-white p-3" />
         <textarea name="address" required placeholder="Shipping address" className="w-full rounded-md border border-line bg-white p-3" />
+        <label className="block text-sm">
+          Your contact email
+          <input
+            name="contactEmail"
+            type="email"
+            required
+            value={contactEmail}
+            onChange={(event) => setTypedEmail(event.target.value)}
+            className="mt-1 w-full rounded-md border border-line bg-white p-3"
+          />
+          <span className="text-muted">A seller sees it only after sharing theirs.</span>
+        </label>
         {error && <p className="text-sm text-red-700">{error}</p>}
         <button disabled={busy} className="w-full rounded-md bg-spine py-3 font-semibold text-white disabled:opacity-50">
           {busy ? 'Placing order...' : 'Place Order'}
