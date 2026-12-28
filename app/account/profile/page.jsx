@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { useSession } from 'next-auth/react';
 import { useRouter } from 'next/navigation';
+import { uploadImage } from '../../lib/uploadImage';
 
 export default function ProfilePage() {
   const { data: session, status, update } = useSession();
@@ -74,30 +75,9 @@ export default function ProfilePage() {
       let imageUrl = image;
 
       if (imageFile) {
-        const folderPath = `Bookswap/Profile/${session.user.name}/${session.user.id}`;
-        const formData = new FormData();
-
-        formData.append('file', imageFile);
-        formData.append(
-          'upload_preset',
-          process.env.NEXT_PUBLIC_CLOUDINARY_UPLOAD_PRESET
-        );
-        formData.append('folder',folderPath); 
-        const cloudinaryRes = await fetch(
-          `https://api.cloudinary.com/v1_1/${process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME}/image/upload`,
-          {
-            method: 'POST',
-            body: formData,
-          }
-        );
-
-        const cloudinaryData = await cloudinaryRes.json();
+        setUploading(true);
+        const cloudinaryData = await uploadImage(imageFile, 'profile');
         setUploading(false);
-        if (!cloudinaryRes.ok) {
-          throw new Error(
-            cloudinaryData.error?.message || 'Cloudinary upload failed.'
-          );
-        }
 
         imageUrl = cloudinaryData.secure_url;
       }
