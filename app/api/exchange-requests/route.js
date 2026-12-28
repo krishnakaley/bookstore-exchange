@@ -7,6 +7,15 @@ import '../../models/User';
 
 const fail = (error, status = 400) => Response.json({ error }, { status });
 const validId = (id) => mongoose.isValidObjectId(id);
+
+// Builds the unique index before the first request is saved. If old duplicates
+// stop it, requests still work and the reason is logged.
+let indexReady;
+const ensureIndex = () =>
+  (indexReady ??= ExchangeRequest.createIndexes().catch((error) => {
+    indexReady = undefined;
+    console.error('Exchange request index not created:', error.message);
+  }));
 // Optional, so clients that do not send it yet keep working
 const validEmail = (email) =>
   email === undefined ||
@@ -82,14 +91,21 @@ export async function POST(request) {
     return fail('You already have a pending request for this book.', 409);
   }
 
-  await ExchangeRequest.create({
-    requestedBookId,
-    offeredBookId,
-    requesterId: me,
-    ownerId: wanted.ownerId,
-    requesterEmail: contactEmail,
-    message: String(message || '').slice(0, 500),
-  });
+  await ensureIndex();
+  try {
+    await ExchangeRequest.create({
+      requestedBookId,
+      offeredBookId,
+      requesterId: me,
+      ownerId: wanted.ownerId,
+      requesterEmail: contactEmail,
+      message: String(message || '').slice(0, 500),
+    });
+  } catch (error) {
+    // 11000: another submission saved the same pending request first
+    if (error?.code !== 11000) throw error;
+    return fail('You already have a pending request for this book.', 409);
+  }
   return Response.json({ message: 'Request sent.' }, { status: 201 });
 }
 
