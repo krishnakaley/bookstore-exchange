@@ -59,6 +59,12 @@ export default async function BookDetailsPage({ params }) {
             {book.type === 'exchange' ? 'For Exchange' : 'New'}
           </span>
 
+          {book.condition && (
+            <p className="mt-3 text-sm font-semibold text-muted capitalize">
+              Condition: {book.condition.replace('-', ' ')}
+            </p>
+          )}
+
           {/* Title */}
           <h1 className="font-display text-3xl font-semibold mt-4">
             {book.title}
@@ -125,9 +131,7 @@ export default async function BookDetailsPage({ params }) {
 
           {/* Action */}
           {book.type !== 'exchange' ? (
-            book.stock > 0 &&
-            !['pending', 'closed'].includes(book.status) &&
-            userId !== String(book.ownerId?._id) && (
+            book.stock > 0 && (
               <div className="mt-6">
                 <AddToCartButton bookId={String(book._id)} />
               </div>
@@ -135,7 +139,9 @@ export default async function BookDetailsPage({ params }) {
           ) : book.status !== 'open' ? (
             <p className="mt-6 text-muted">No longer available.</p>
           ) : !userId ? (
-            <Link href="/login" className="mt-6 underline">Log in to request an exchange</Link>
+            <Link href="/login" className="mt-6 underline">
+              Log in to request an exchange
+            </Link>
           ) : userId === String(book.ownerId?._id) ? (
             <p className="mt-6 text-muted">This is your listing.</p>
           ) : (
