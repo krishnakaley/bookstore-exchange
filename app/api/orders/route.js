@@ -3,6 +3,7 @@ import connectDB from '../../services/database/mongodb';
 import Book from '../../models/booklisting';
 import Cart from '../../models/cart';
 import Order from '../../models/order';
+import { cleanEmail } from '../../lib/contactEmail';
 
 export async function GET(request) {
   const userId = await getUserId(request);
@@ -21,6 +22,12 @@ export async function POST(request) {
   const address = String(body.address || '').trim();
   if (!name || !address) {
     return Response.json({ error: 'Name and address are required.' }, { status: 400 });
+  }
+
+  // Optional here so that older mobile clients keep working
+  const buyerEmail = cleanEmail(body.contactEmail);
+  if (body.contactEmail && !buyerEmail) {
+    return Response.json({ error: 'Enter a valid email address.' }, { status: 400 });
   }
 
   const db = await connectDB();
@@ -46,12 +53,12 @@ export async function POST(request) {
           { session: tx }
         );
         if (!book) throw new Error('A book in your cart is no longer available.');
-        items.push({ bookId, title: book.title, price: book.price, quantity });
+        items.push({ bookId, title: book.title, price: book.price, quantity, sellerId: book.ownerId });
       }
 
       const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
       const [order] = await Order.create(
-        [{ userId, items, total, shipping: { name, address } }],
+        [{ userId, items, total, buyerEmail, shipping: { name, address } }],
         { session: tx }
       );
       orderId = String(order._id);

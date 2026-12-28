@@ -5,6 +5,7 @@ import { authOptions } from '../api/auth/[...nextauth]/route';
 
 const LINKS = [
   ['/account/orders', 'My Orders'],
+  ['/account/sales', 'My Sales'],
   ['/account/profile/myListings', 'My Listings'],
   ['/my-exchanges', 'My Exchanges'],
   ['/account/profile', 'Profile'],

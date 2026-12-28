@@ -15,6 +15,7 @@ const NAV_LINKS = [
 const ACCOUNT_LINKS = [
   { href: '/account', label: 'Dashboard' },
   { href: '/account/orders', label: 'My Orders' },
+  { href: '/account/sales', label: 'My Sales' },
   { href: '/account/profile/myListings', label: 'My Listings' },
   { href: '/my-exchanges', label: 'My Requests' },
   { href: '/account/profile', label: 'Profile' },
