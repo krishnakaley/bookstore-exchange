@@ -32,6 +32,10 @@ const ExchangeRequestSchema = new mongoose.Schema(
       maxlength: 500,
     },
 
+    // Contact emails, hidden from queries unless asked for by name
+    requesterEmail: { type: String, trim: true, maxlength: 254, select: false },
+    ownerEmail: { type: String, trim: true, maxlength: 254, select: false },
+
     status: {
       type: String,
       enum: ['pending', 'accepted', 'rejected', 'cancelled'],

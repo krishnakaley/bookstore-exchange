@@ -7,6 +7,25 @@ import '../../models/User';
 
 const fail = (error, status = 400) => Response.json({ error }, { status });
 const validId = (id) => mongoose.isValidObjectId(id);
+// Optional, so clients that do not send it yet keep working
+const validEmail = (email) =>
+  email === undefined ||
+  (typeof email === 'string' &&
+    email.trim().length <= 254 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()));
+
+// Gives each side the other's email, and only for an accepted request
+const withContact =
+  (theirs) =>
+  ({ requesterEmail, ownerEmail, ...request }) => {
+    const shared =
+      request.status === 'accepted' && requesterEmail && ownerEmail;
+    if (!shared) return request;
+    return {
+      ...request,
+      contactEmail: theirs === 'owner' ? ownerEmail : requesterEmail,
+    };
+  };
 
 export async function GET(request) {
   const me = await getUserId(request);
@@ -15,6 +34,7 @@ export async function GET(request) {
 
   const find = (filter) =>
     ExchangeRequest.find(filter)
+      .select('+requesterEmail +ownerEmail')
       .populate('requestedBookId offeredBookId', 'title')
       .populate('ownerId requesterId', 'name')
       .sort({ createdAt: -1 })
@@ -24,15 +44,21 @@ export async function GET(request) {
     find({ requesterId: me }),
     find({ ownerId: me }),
   ]);
-  return Response.json({ sentRequests, receivedRequests });
+  return Response.json({
+    sentRequests: sentRequests.map(withContact('owner')),
+    receivedRequests: receivedRequests.map(withContact('requester')),
+  });
 }
 
 export async function POST(request) {
   const me = await getUserId(request);
   if (!me) return fail('Please log in.', 401);
 
-  const { requestedBookId, offeredBookId, message } = await request.json();
-  if (!validId(requestedBookId) || !validId(offeredBookId)) return fail('Invalid book.');
+  const { requestedBookId, offeredBookId, message, contactEmail } =
+    await request.json();
+  if (!validId(requestedBookId) || !validId(offeredBookId))
+    return fail('Invalid book.');
+  if (!validEmail(contactEmail)) return fail('Enter a valid contact email.');
   await connectDB();
 
   const [wanted, offered] = await Promise.all([
@@ -40,10 +66,19 @@ export async function POST(request) {
     Book.findById(offeredBookId),
   ]);
   const open = (b) => b && b.type === 'exchange' && b.status === 'open';
-  if (!open(wanted) || !open(offered)) return fail('Both books must be open for exchange.');
-  if (String(wanted.ownerId) === me) return fail('You cannot request your own book.');
-  if (String(offered.ownerId) !== me) return fail('You can only offer your own book.', 403);
-  if (await ExchangeRequest.exists({ requestedBookId, requesterId: me, status: 'pending' })) {
+  if (!open(wanted) || !open(offered))
+    return fail('Both books must be open for exchange.');
+  if (String(wanted.ownerId) === me)
+    return fail('You cannot request your own book.');
+  if (String(offered.ownerId) !== me)
+    return fail('You can only offer your own book.', 403);
+  if (
+    await ExchangeRequest.exists({
+      requestedBookId,
+      requesterId: me,
+      status: 'pending',
+    })
+  ) {
     return fail('You already have a pending request for this book.', 409);
   }
 
@@ -52,6 +87,7 @@ export async function POST(request) {
     offeredBookId,
     requesterId: me,
     ownerId: wanted.ownerId,
+    requesterEmail: contactEmail,
     message: String(message || '').slice(0, 500),
   });
   return Response.json({ message: 'Request sent.' }, { status: 201 });
@@ -61,9 +97,16 @@ export async function PATCH(request) {
   const me = await getUserId(request);
   if (!me) return fail('Please log in.', 401);
 
-  const { requestId, action } = await request.json();
-  const status = { accept: 'accepted', reject: 'rejected', cancel: 'cancelled' }[action];
+  const { requestId, action, contactEmail } = await request.json();
+  const status = {
+    accept: 'accepted',
+    reject: 'rejected',
+    cancel: 'cancelled',
+  }[action];
   if (!status || !validId(requestId)) return fail('Invalid request.');
+  if (action === 'accept' && !validEmail(contactEmail)) {
+    return fail('Enter a valid contact email.');
+  }
   const db = await connectDB();
 
   try {
@@ -71,7 +114,7 @@ export async function PATCH(request) {
       const who = action === 'cancel' ? { requesterId: me } : { ownerId: me };
       const found = await ExchangeRequest.findOneAndUpdate(
         { _id: requestId, status: 'pending', ...who },
-        { status },
+        action === 'accept' ? { status, ownerEmail: contactEmail } : { status },
         { session }
       );
       if (!found) throw new Error('Request is no longer available.');
@@ -83,12 +126,16 @@ export async function PATCH(request) {
         { status: 'closed' },
         { session }
       );
-      if (closed.modifiedCount !== 2) throw new Error('One of the books is no longer open.');
+      if (closed.modifiedCount !== 2)
+        throw new Error('One of the books is no longer open.');
 
       await ExchangeRequest.updateMany(
         {
           status: 'pending',
-          $or: [{ requestedBookId: { $in: ids } }, { offeredBookId: { $in: ids } }],
+          $or: [
+            { requestedBookId: { $in: ids } },
+            { offeredBookId: { $in: ids } },
+          ],
         },
         { status: 'rejected' },
         { session }

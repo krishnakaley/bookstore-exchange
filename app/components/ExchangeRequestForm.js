@@ -1,11 +1,16 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useSession } from 'next-auth/react';
 
 export default function ExchangeRequestForm({ requestedBookId }) {
   const [myBooks, setMyBooks] = useState([]);
   const [offeredBookId, setOfferedBookId] = useState('');
   const [message, setMessage] = useState('');
+  const { data: session } = useSession();
+  // null until the user types, so the account email shows by default
+  const [typedEmail, setTypedEmail] = useState(null);
+  const contactEmail = typedEmail ?? session?.user?.email ?? '';
   const [loading, setLoading] = useState(false);
   const [fetchingBooks, setFetchingBooks] = useState(true);
   const [result, setResult] = useState('');
@@ -56,6 +61,7 @@ export default function ExchangeRequestForm({ requestedBookId }) {
           requestedBookId,
           offeredBookId,
           message,
+          contactEmail,
         }),
       });
 
@@ -120,6 +126,23 @@ export default function ExchangeRequestForm({ requestedBookId }) {
             />
           </div>
 
+          <div>
+            <label htmlFor="contactEmail" className="block mb-2 font-semibold">
+              Contact email
+            </label>
+            <input
+              id="contactEmail"
+              type="email"
+              required
+              value={contactEmail}
+              onChange={(event) => setTypedEmail(event.target.value)}
+              className="w-full rounded-md border border-gray-300 p-3"
+            />
+            <p className="mt-1 text-sm text-muted">
+              Shown to the owner only if they accept.
+            </p>
+          </div>
+
           <button
             type="submit"
             disabled={loading}
@@ -130,7 +153,11 @@ export default function ExchangeRequestForm({ requestedBookId }) {
         </>
       )}
 
-      {result && <p className="rounded-md border border-line bg-paper-2 p-3 text-sm">{result}</p>}
+      {result && (
+        <p className="rounded-md border border-line bg-paper-2 p-3 text-sm">
+          {result}
+        </p>
+      )}
     </form>
   );
 }
