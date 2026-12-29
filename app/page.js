@@ -3,6 +3,7 @@ import { getServerSession } from 'next-auth';
 import BookCard from './components/BookCard';
 import BookShelf from './components/BookShelf';
 import { getBooks } from './lib/books';
+import { smallCover } from './lib/coverImage';
 import { groupByGenre, genreHref } from './lib/groupByGenre';
 import { authOptions } from './api/auth/[...nextauth]/route';
 
@@ -65,13 +66,21 @@ export default async function Home() {
         {/* Genre tiles */}
         {genreGroups.length > 0 && (
           <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {genreGroups.map((group) => (
+            {genreGroups.map((group, groupIndex) => (
               <div key={group.name} className="flex flex-col rounded-lg border border-line bg-white p-4">
                 <h2 className="mb-3 text-lg font-semibold">{group.name}</h2>
                 <div className="grid grid-cols-2 gap-3">
                   {group.books.slice(0, 4).map((book) => (
                     <Link key={book.id} href={`/books-items/${book.id}`} className="group">
-                      <img src={book.coverImageUrl} alt={book.title} className="h-32 w-full rounded bg-paper-2 object-contain p-1 group-hover:opacity-80" />
+                      <img
+                        src={smallCover(book.coverImageUrl)}
+                        alt={book.title}
+                        width={180}
+                        height={270}
+                        // The first tile is on screen at once; the rest can wait
+                        loading={groupIndex === 0 ? 'eager' : 'lazy'}
+                        fetchPriority={groupIndex === 0 ? 'high' : 'auto'}
+                        className="h-32 w-full rounded bg-paper-2 object-contain p-1 group-hover:opacity-80" />
                       <span className="mt-1 block truncate text-xs">{book.title}</span>
                     </Link>
                   ))}

@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { smallCover } from '../lib/coverImage';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '../api/auth/[...nextauth]/route';
 import AddToCartButton from '../components/AddToCartButton';
@@ -32,8 +33,11 @@ export default async function BookCard({
           <div className="relative h-56 overflow-hidden flex items-center justify-center">
             {/* Blurred background */}
             <img
-              src={imageUri}
+              src={smallCover(imageUri)}
               alt=""
+              loading="lazy"
+              width={180}
+              height={270}
               aria-hidden="true"
               className="absolute inset-0 w-full h-full object-cover blur-xl scale-110 opacity-60"
             />
@@ -43,8 +47,11 @@ export default async function BookCard({
 
             {/* Actual book cover */}
             <img
-              src={imageUri}
+              src={smallCover(imageUri)}
               alt={title}
+              loading="lazy"
+              width={180}
+              height={270}
               className="relative z-10 w-full h-full object-contain"
             />
           </div>
