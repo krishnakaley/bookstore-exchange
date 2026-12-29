@@ -131,7 +131,7 @@ export default function MyListingsPage() {
       ) : (
         <div className="bg-paper-white border border-line rounded-card divide-y divide-line">
           {listings.map((listing) => (
-            <div key={listing._id} className="flex items-center gap-4 p-4">
+            <div key={listing._id} className="flex flex-wrap items-center gap-3 p-4">
               <div
                 className="w-14 h-18 rounded-md bg-paper-2 border border-line flex items-center
                               justify-center text-xs text-muted font-mono shrink-0"
@@ -142,7 +142,7 @@ export default function MyListingsPage() {
                   alt=""
                 />
               </div>
-              <div className="flex-1 min-w-0">
+              <div className="flex-1 min-w-[55%] sm:min-w-0">
                 <div className="text-sm font-semibold text-ink truncate p-0.5">
                   {listing.title}
                 </div>
@@ -151,6 +151,7 @@ export default function MyListingsPage() {
                 </div>
                 
                 <select
+                  aria-label={`Status of ${listing.title}`}
                   value={listing.status}
                   onChange={(e) => {
                     const newStatus = e.target.value;

@@ -119,14 +119,14 @@ export default function CartPage() {
 
   if (loading) {
     return (
-      <main className="min-h-screen bg-paper p-8">
+      <div className="min-h-screen bg-paper p-8">
         Loading your cart...
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-paper px-4 py-10 sm:px-8">
+    <div className="min-h-screen bg-paper px-4 py-10 sm:px-8">
       <div className="mx-auto max-w-5xl">
         <h1 className="mt-4 font-display text-3xl font-bold text-ink">
           Your Cart
@@ -156,7 +156,7 @@ export default function CartPage() {
             </Link>
           </div>
         ) : (
-          <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_320px]">
+          <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[1fr_320px]">
             <section className="space-y-4">
               {cart.map((item) => (
                 <article
@@ -166,7 +166,7 @@ export default function CartPage() {
                   <img
                     src={item.image}
                     alt={item.title}
-                    className="h-32 w-24 rounded-md object-cover"
+                    className="h-28 w-20 shrink-0 rounded-md object-cover sm:h-32 sm:w-24"
                   />
 
                   <div className="flex min-w-0 flex-1 flex-col">
@@ -260,6 +260,6 @@ export default function CartPage() {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }
