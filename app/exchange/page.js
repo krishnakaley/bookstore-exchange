@@ -7,7 +7,7 @@ export default async function ExchangePage({ searchParams }) {
   const books = await getExchangeBooks({ search, genre, condition });
 
   return (
-    <main className="min-h-screen bg-paper px-6 py-10 md:px-10">
+    <div className="min-h-screen bg-paper px-6 py-10 md:px-10">
       <div className="mx-auto max-w-6xl">
         <h1 className="mb-8 font-display text-3xl font-semibold text-ink">
           Exchange Books
@@ -41,6 +41,6 @@ export default async function ExchangePage({ searchParams }) {
           </div>
         )}
       </div>
-    </main>
+    </div>
   );
 }

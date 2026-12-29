@@ -95,14 +95,14 @@ export default function MyExchangesPage() {
 
   if (loading) {
     return (
-      <main className="p-8">
+      <div className="p-8">
         <p>Loading exchange requests...</p>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="min-h-screen bg-paper p-6 md:p-10">
+    <div className="min-h-screen bg-paper p-6 md:p-10">
       <div className="mx-auto max-w-6xl">
         <h1 className="mb-8 font-display text-3xl font-semibold text-ink">
           My Exchanges
@@ -311,6 +311,6 @@ export default function MyExchangesPage() {
           )}
         </section>
       </div>
-    </main>
+    </div>
   );
 }

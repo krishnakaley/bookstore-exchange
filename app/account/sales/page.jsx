@@ -49,16 +49,16 @@ export default function SalesPage() {
 
   if (status === 'unauthenticated') {
     return (
-      <main className="mx-auto w-full max-w-2xl px-6 py-10">
+      <div className="mx-auto w-full max-w-2xl px-6 py-10">
         <Link href="/login?callbackUrl=/account/sales" className="underline">
           Log in to see your sales
         </Link>
-      </main>
+      </div>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 py-10">
+    <div className="mx-auto w-full max-w-2xl px-6 py-10">
       <h1 className="mb-6 font-display text-3xl font-bold">My Sales</h1>
       {error && <p className="mb-4 text-sm text-red-700">{error}</p>}
       {loading && <p className="text-muted">Loading…</p>}
@@ -113,6 +113,6 @@ export default function SalesPage() {
           )}
         </article>
       ))}
-    </main>
+    </div>
   );
 }

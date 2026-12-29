@@ -16,13 +16,13 @@ export default async function AccountPage() {
   if (!session?.user) redirect('/login');
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 py-10">
+    <div className="mx-auto w-full max-w-2xl px-6 py-10">
       <h1 className="mb-6 font-display text-3xl font-bold">Welcome, {session.user.name}</h1>
       <div className="grid gap-4 sm:grid-cols-2">
         {LINKS.map(([href, label]) => (
           <Link key={href} href={href} className="rounded-lg border border-line bg-white p-6 font-semibold">{label}</Link>
         ))}
       </div>
-    </main>
+    </div>
   );
 }

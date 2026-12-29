@@ -27,7 +27,7 @@ export default async function OrdersPage() {
   }));
 
   return (
-    <main className="mx-auto w-full max-w-2xl px-6 py-10">
+    <div className="mx-auto w-full max-w-2xl px-6 py-10">
       <h1 className="mb-6 font-display text-3xl font-bold">My Orders</h1>
       <UnfinishedPayments payments={payments} />
       {orders.length === 0 && <p className="text-muted">No orders yet.</p>}
@@ -37,6 +37,6 @@ export default async function OrdersPage() {
           <span>Rs. {order.total.toFixed(2)}</span>
         </Link>
       ))}
-    </main>
+    </div>
   );
 }

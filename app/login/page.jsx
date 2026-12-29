@@ -89,7 +89,7 @@ function LoginForm() {
   return (
     <div className="section wrap flex justify-center px-4 py-16">
       <div className="w-full max-w-[380px] bg-paper-white border border-line rounded-xl p-8">
-        <h2 className="text-2xl mb-5">Log In</h2>
+        <h1 className="text-2xl mb-5">Log In</h1>
 
         <form onSubmit={handleSubmit} noValidate>
           {error && (
