@@ -4,22 +4,6 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 
-// eSewa needs a real form post from the browser, not a fetch
-function sendToEsewa(url, fields) {
-  const form = document.createElement('form');
-  form.method = 'POST';
-  form.action = url;
-  for (const [name, value] of Object.entries(fields)) {
-    const input = document.createElement('input');
-    input.type = 'hidden';
-    input.name = name;
-    input.value = value;
-    form.appendChild(input);
-  }
-  document.body.appendChild(form);
-  form.submit();
-}
-
 export default function CheckoutPage() {
   const router = useRouter();
   const [error, setError] = useState('');
@@ -31,15 +15,15 @@ export default function CheckoutPage() {
 
   async function placeOrder(event) {
     event.preventDefault();
-    // Which button was pressed: "esewa" or "cod"
-    const method = event.nativeEvent.submitter?.value || 'esewa';
+    // Which button was pressed: "khalti" or "cod"
+    const method = event.nativeEvent.submitter?.value || 'khalti';
     const details = Object.fromEntries(new FormData(event.currentTarget));
     setBusy(true);
     setError('');
 
     try {
       const response = await fetch(
-        method === 'esewa' ? '/api/payments/esewa/initiate' : '/api/orders',
+        method === 'khalti' ? '/api/payments/khalti/initiate' : '/api/orders',
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -49,8 +33,8 @@ export default function CheckoutPage() {
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Checkout failed.');
 
-      if (method === 'esewa') {
-        sendToEsewa(data.url, data.fields);
+      if (method === 'khalti') {
+        window.location.assign(data.url);
         return;
       }
       window.dispatchEvent(new Event('cartUpdated'));
@@ -65,7 +49,7 @@ export default function CheckoutPage() {
     <main className="mx-auto w-full max-w-md px-6 py-10">
       <h1 className="mb-2 font-display text-3xl font-bold">Checkout</h1>
       <p className="mb-6 text-sm text-muted">
-        eSewa is in test mode: no real money is taken.
+        Khalti is in test mode: no real money is taken.
       </p>
       <form onSubmit={placeOrder} className="space-y-4">
         <input
@@ -96,11 +80,11 @@ export default function CheckoutPage() {
         </label>
         {error && <p className="text-sm text-red-700">{error}</p>}
         <button
-          value="esewa"
+          value="khalti"
           disabled={busy}
-          className="w-full rounded-md bg-[#60bb46] py-3 font-semibold text-white disabled:opacity-50"
+          className="w-full rounded-md bg-[#5c2d91] py-3 font-semibold text-white disabled:opacity-50"
         >
-          {busy ? 'Please wait...' : 'Pay with eSewa'}
+          {busy ? 'Please wait...' : 'Pay with Khalti'}
         </button>
         <button
           value="cod"

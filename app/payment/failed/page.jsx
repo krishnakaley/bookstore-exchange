@@ -5,11 +5,11 @@ export const metadata = { title: 'Payment not completed | BookSwap' };
 const MESSAGES = {
   cancelled:
     'The payment was cancelled or did not go through. Your cart is unchanged.',
-  invalid: 'We could not read the reply from eSewa. No order was created.',
+  invalid: 'We could not read the reply from Khalti. No order was created.',
   unverified:
-    'We could not confirm the payment with eSewa. If money left your account, keep the eSewa reference and do not pay again.',
+    'We could not confirm the payment with Khalti. If money left your account, keep the Khalti reference and do not pay again.',
   stock:
-    'You paid, but a book sold out in the meantime. Keep the eSewa reference to request a refund.',
+    'You paid, but a book sold out in the meantime. Keep the Khalti reference to request a refund.',
 };
 
 export default async function PaymentFailedPage({ searchParams }) {
