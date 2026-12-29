@@ -18,7 +18,7 @@ export default async function OrderPage({ params }) {
   if (!order) notFound();
 
   return (
-    <main className="mx-auto w-full max-w-lg px-6 py-10">
+    <div className="mx-auto w-full max-w-lg px-6 py-10">
       <h1 className="mb-4 font-display text-3xl font-bold">
         Order {order.status}
       </h1>
@@ -58,6 +58,6 @@ export default async function OrderPage({ params }) {
       <Link href="/account/orders" className="mt-6 inline-block underline">
         View all orders
       </Link>
-    </main>
+    </div>
   );
 }

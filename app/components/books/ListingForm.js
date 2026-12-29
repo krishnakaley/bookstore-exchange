@@ -144,9 +144,9 @@ export default function ListingForm({ book = null }) {
   return (
     <>
       {' '}
-      <h2 className="text-center p-5 text-4xl">
+      <h1 className="text-center p-5 text-4xl">
         {isEdit ? 'Edit Your Book' : 'List Your Book'}{' '}
-      </h2>
+      </h1>
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-[530px] mx-auto px-4 sm:px-0"

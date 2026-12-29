@@ -46,7 +46,7 @@ export default function CheckoutPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-md px-6 py-10">
+    <div className="mx-auto w-full max-w-md px-6 py-10">
       <h1 className="mb-2 font-display text-3xl font-bold">Checkout</h1>
       <p className="mb-6 text-sm text-muted">
         Khalti is in test mode: no real money is taken.
@@ -94,6 +94,6 @@ export default function CheckoutPage() {
           Cash on delivery
         </button>
       </form>
-    </main>
+    </div>
   );
 }

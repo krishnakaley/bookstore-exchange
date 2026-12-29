@@ -18,7 +18,7 @@
   --color-mustard: #d79a2c;
   --color-mustard-dark: #b37f1e;
   --color-line: #dcd2b8;
-  --color-muted: #736c5b;
+  --color-muted: #625c4d;
   --color-danger: #a34438;
 
   --font-display: var(--font-fraunces), serif;
@@ -72,13 +72,19 @@ h1, h2, h3, .display {
 
 
 .status-ribbon-open {
-  background-color: #16a34a;
+  background-color: #2f7a3f;
 }
 
 .status-ribbon-pending {
-  background-color: #d97706;
+  background-color: #8a5f10;
 }
 
 .status-ribbon-closed {
-  background-color: #dc2626;
+  background-color: #b91c1c;
+}
+
+/* Keyboard users can always see where they are */
+:focus-visible {
+  outline: 2px solid var(--color-spine) !important;
+  outline-offset: 2px;
 }

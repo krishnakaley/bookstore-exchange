@@ -59,9 +59,9 @@ export default async function BookCard({
                 {isExchange ? 'For Exchange' : 'New'}
               </span>
             </div>
-            <h3 className="font-display font-semibold text-[15px] truncate">
+            <h2 className="font-display font-semibold text-[15px] truncate">
               {title}
-            </h3>
+            </h2>
 
             <p className="text-muted text-[12.5px]">{author}</p>
           </div>
