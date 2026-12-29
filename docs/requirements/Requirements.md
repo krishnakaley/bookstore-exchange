@@ -40,9 +40,9 @@ Each requirement is tagged **[MVP]** (must exist for the app to be demoable and 
 - FR-7 **[MVP]**: Any visitor can search/filter the catalog.
 - FR-8 **[MVP]**: A logged-in user can add a book to a cart.
 - FR-9 **[MVP]**: A logged-in user can view/edit their cart (change quantity, remove item).
-- FR-10 **[MVP]**: A logged-in user can check out via **mock checkout** (no real payment processor) and receive an order confirmation.
+- FR-10 **[MVP]**: A logged-in user can check out with **Khalti (test mode) or cash on delivery** and receive an order confirmation.
 - FR-11 **[MVP]**: A logged-in user can view their past orders (order history page).
-- FR-12 **[Post-MVP]**: The system decrements available stock (or otherwise reflects purchase) on successful mock checkout. For MVP, `stock` is a cosmetic "in stock" display only and does not block checkout.
+- FR-12 **[Post-MVP]**: The system decrements available stock (or otherwise reflects purchase) on successful checkout. For MVP, `stock` is a cosmetic "in stock" display only and does not block checkout.
 
 ### 3.3 Exchange Old Books (friend's ownership)
 - FR-13 **[MVP]**: A logged-in user can create an exchange listing (title, author, condition, description, photo via Cloudinary, optional "wanted in return" note).
@@ -69,7 +69,7 @@ The MVP is the smallest version of BookSwap where **both core features work end-
 
 ### MVP = these three user journeys, fully working
 1. **Account:** register → log in → session persists → log out.
-2. **Buy:** browse catalog → view book detail → add to cart → edit cart → mock checkout → order confirmation → see it in order history.
+2. **Buy:** browse catalog → view book detail → add to cart → edit cart → checkout → order confirmation → see it in order history.
 3. **Exchange:** create a listing → browse/view listings → request an exchange → owner sees the request → owner accepts or declines → listing closes on accept → both sides see the correct status in their own account pages.
 
 If all three journeys work against real MongoDB data with the existing nav/responsive shell, the MVP is done — everything else is refinement.
@@ -127,7 +127,7 @@ This resolves the open Phase 1 item: field-level schema for the five planned col
 | `description` | String | |
 | `price` | Number | |
 | `coverImageUrl` | String | Cloudinary URL |
-| `stock` | Number | decremented on mock checkout |
+| `stock` | Number | decremented on checkout |
 | `genre` | String | optional, for filtering |
 | `createdAt` | Date | |
 
@@ -138,7 +138,7 @@ This resolves the open Phase 1 item: field-level schema for the five planned col
 | `userId` | ObjectId (ref `Users`) | |
 | `items` | Array of `{ bookId, title, price, quantity }` | snapshot at purchase time |
 | `total` | Number | |
-| `status` | String | e.g. `"confirmed"` (mock checkout — no pending/failed states needed) |
+| `status` | String | e.g. `"confirmed"` (checkout — no pending/failed states needed) |
 | `createdAt` | Date | |
 
 ### `ExchangeListings`
@@ -169,7 +169,7 @@ This resolves the open Phase 1 item: field-level schema for the five planned col
 
 ## 6. Constraints (carried over from project scope)
 
-- No real payment gateway — mock checkout only.
+- No real money — Khalti test mode or cash on delivery only.
 - JavaScript only, no TypeScript.
 - Free-tier services only (MongoDB Atlas M0, Cloudinary free, Vercel free).
 - Timeline: 16 weeks, feature-vertical ownership (user = Buy, friend = Exchange).

@@ -15,27 +15,15 @@ export default async function EditListingPage({ params }) {
 
   const { id } = await params;
 
-  try {
-    await connectDB();
+  await connectDB();
+  // An id that is not a valid ObjectId counts as not found
+  const book = await Book.findById(id)
+    .lean()
+    .catch(() => null);
 
-    const book = await Book.findById(id).lean();
-
-    if (!book) {
-      notFound();
-    }
-
-    if (book.ownerId.toString() !== session.user.id) {
-      notFound();
-    }
-
-    const plainBook = JSON.parse(JSON.stringify(book));
-
-    return <ListingForm book={plainBook} />;
-  } catch (error) {
-    if (error?.digest?.startsWith('NEXT_HTTP_ERROR_FALLBACK;')) {
-      throw error;
-    }
-
+  if (!book || book.ownerId.toString() !== session.user.id) {
     notFound();
   }
+
+  return <ListingForm book={JSON.parse(JSON.stringify(book))} />;
 }

@@ -1,6 +1,5 @@
 import { NextResponse } from 'next/server';
-import { lookupPayment, toPaisa } from '../../../../lib/khalti';
-import { fulfilPayment } from '../../../../lib/fulfilPayment';
+import { verifyPayment } from '../../../../lib/verifyPayment';
 import connectDB from '../../../../services/database/mongodb';
 import Payment from '../../../../models/payment';
 
@@ -17,21 +16,15 @@ export async function GET(request) {
     let payment = await Payment.findOne({ pidx }).lean();
     if (!payment) return failed('invalid');
 
+    const ref = payment.pidx;
     if (payment.status === 'pending') {
-      const result = await lookupPayment(pidx);
-      if (['User canceled', 'Expired'].includes(result.status))
-        return failed('cancelled');
-      if (
-        result.status !== 'Completed' ||
-        result.total_amount !== toPaisa(payment.total)
-      ) {
-        return failed('unverified');
-      }
-      payment = await fulfilPayment(payment._id, String(result.transaction_id));
+      payment = await verifyPayment(payment);
+      if (!payment) return failed(`unverified&ref=${ref}`);
     }
 
+    if (payment.status === 'failed') return failed('cancelled');
     if (payment.status === 'completed') return go(`/orders/${payment.orderId}`);
-    return failed('stock');
+    return failed(`stock&ref=${ref}`);
   } catch (error) {
     console.error('Khalti verification error:', error);
     return failed('unverified');

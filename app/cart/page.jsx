@@ -53,7 +53,7 @@ export default function CartPage() {
   }, []);
 
   useEffect(() => {
-    fetchCart();
+    queueMicrotask(fetchCart);
   }, [fetchCart]);
 
   async function updateQuantity(bookId, quantity) {
