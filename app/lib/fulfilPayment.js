@@ -41,7 +41,7 @@ export async function fulfilPayment(paymentId, transactionCode) {
             total: payment.total,
             buyerEmail: payment.buyerEmail,
             shipping: payment.shipping,
-            paymentMethod: 'esewa',
+            paymentMethod: 'khalti',
             paymentStatus: 'paid',
             transactionCode,
           },

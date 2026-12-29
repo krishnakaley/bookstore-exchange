@@ -21,7 +21,11 @@ const OrderSchema = new mongoose.Schema(
     total: Number,
     shipping: { name: String, address: String },
     status: { type: String, default: 'confirmed' },
-    paymentMethod: { type: String, enum: ['cod', 'esewa'], default: 'cod' },
+    paymentMethod: {
+      type: String,
+      enum: ['cod', 'esewa', 'khalti'],
+      default: 'cod',
+    },
     paymentStatus: {
       type: String,
       enum: ['unpaid', 'paid'],

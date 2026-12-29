@@ -1,6 +1,6 @@
 import mongoose from 'mongoose';
 
-// One attempt to pay online. The order is created only after eSewa confirms it.
+// One attempt to pay online. The order is created only after Khalti confirms it.
 const PaymentSchema = new mongoose.Schema(
   {
     userId: {
@@ -9,6 +9,8 @@ const PaymentSchema = new mongoose.Schema(
       required: true,
     },
     transactionUuid: { type: String, required: true, unique: true },
+    // Khalti's ID for this payment
+    pidx: { type: String, index: true },
     items: [
       {
         bookId: mongoose.Schema.Types.ObjectId,

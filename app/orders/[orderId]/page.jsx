@@ -24,7 +24,7 @@ export default async function OrderPage({ params }) {
       </h1>
       <p className="mb-4 text-sm text-muted">
         {order.paymentStatus === 'paid'
-          ? `Paid with eSewa (reference ${order.transactionCode})`
+          ? `Paid with ${order.paymentMethod === 'khalti' ? 'Khalti' : 'eSewa'} (reference ${order.transactionCode})`
           : 'Cash on delivery'}
       </p>
       {order.items.map((item) => (

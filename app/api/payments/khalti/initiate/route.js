@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { getUserId } from '../../../../lib/getUserId';
 import { cleanEmail } from '../../../../lib/contactEmail';
-import { esewaConfig, paymentFields } from '../../../../lib/esewa';
+import { initiatePayment, toPaisa } from '../../../../lib/khalti';
 import connectDB from '../../../../services/database/mongodb';
 import Cart from '../../../../models/cart';
 import Payment from '../../../../models/payment';
@@ -9,7 +9,7 @@ import '../../../../models/booklisting';
 
 const fail = (error, status = 400) => Response.json({ error }, { status });
 
-// Saves what is being bought and returns the signed eSewa form
+// Saves what is being bought and returns Khalti's payment page link
 export async function POST(request) {
   const userId = await getUserId(request);
   if (!userId) return fail('Please log in.', 401);
@@ -51,26 +51,36 @@ export async function POST(request) {
   }
 
   const total =
-    Math.round(items.reduce((sum, i) => sum + i.price * i.quantity, 0) * 100) /
-    100;
-  if (total <= 0) return fail('There is nothing to pay. Use cash on delivery.');
+    toPaisa(items.reduce((sum, i) => sum + i.price * i.quantity, 0)) / 100;
+  if (total < 10)
+    return fail('Khalti needs at least Rs. 10. Use cash on delivery.');
 
-  const transactionUuid = crypto.randomUUID();
-  await Payment.create({
+  const payment = await Payment.create({
     userId,
-    transactionUuid,
+    transactionUuid: crypto.randomUUID(),
     items,
     total,
     buyerEmail,
     shipping: { name, address },
   });
 
-  return Response.json({
-    url: esewaConfig().formUrl,
-    fields: paymentFields({
-      total,
-      transactionUuid,
-      origin: new URL(request.url).origin,
-    }),
-  });
+  const origin = new URL(request.url).origin;
+  try {
+    const khalti = await initiatePayment({
+      return_url: `${origin}/api/payments/khalti/verify`,
+      website_url: origin,
+      amount: toPaisa(total),
+      purchase_order_id: payment.transactionUuid,
+      purchase_order_name: 'BookSwap order',
+      customer_info: { name, email: buyerEmail },
+    });
+    await Payment.updateOne({ _id: payment._id }, { pidx: khalti.pidx });
+    return Response.json({ url: khalti.payment_url });
+  } catch (error) {
+    console.error('Khalti initiate error:', error);
+    return fail(
+      'Could not start Khalti payment. Try again or use cash on delivery.',
+      502
+    );
+  }
 }
