@@ -15,15 +15,17 @@ export default function MyListingsPage() {
   const { status } = useSession();
   const [listings, setListings] = useState();
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
 
   useEffect(() => {
     async function loadListings() {
       try {
         const res = await fetch('/api/mybooks');
         const data = await res.json();
-        setListings(res.ok ? data : []);
+        if (!res.ok) throw new Error('Failed to load listings');
+        setListings(data);
       } catch {
-        setListings([]);
+        setLoadError(true);
       } finally {
         setLoading(false);
       }
@@ -64,6 +66,21 @@ export default function MyListingsPage() {
       </div>
     );
   }
+  if (loadError) {
+    return (
+      <div className="wrap px-4 py-16 text-center text-sm">
+        <p className="mb-4 text-danger">We could not load your listings.</p>
+        <button
+          type="button"
+          onClick={() => window.location.reload()}
+          className="rounded-md border border-line px-4 py-2 font-semibold hover:bg-paper-2"
+        >
+          Try again
+        </button>
+      </div>
+    );
+  }
+
   async function handleStatusChange(id, newStatus) {
     try {
       const response = await fetch(`/api/mybooks/${id}`, {
