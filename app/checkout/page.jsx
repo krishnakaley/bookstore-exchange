@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
+import { demoEnabled } from '../lib/demoPayment';
 
 export default function CheckoutPage() {
   const router = useRouter();
@@ -15,9 +16,15 @@ export default function CheckoutPage() {
 
   async function placeOrder(event) {
     event.preventDefault();
-    // Which button was pressed: "khalti" or "cod"
+    // Which button was pressed: "khalti", "demo" or "cod"
     const method = event.nativeEvent.submitter?.value || 'khalti';
     const details = Object.fromEntries(new FormData(event.currentTarget));
+    if (
+      method === 'demo' &&
+      !window.confirm('Simulate a successful payment? No money is taken.')
+    ) {
+      return;
+    }
     setBusy(true);
     setError('');
 
@@ -27,7 +34,7 @@ export default function CheckoutPage() {
         {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(details),
+          body: JSON.stringify({ ...details, paymentMethod: method }),
         }
       );
       const data = await response.json();
@@ -86,6 +93,15 @@ export default function CheckoutPage() {
         >
           {busy ? 'Please wait...' : 'Pay with Khalti'}
         </button>
+        {demoEnabled() && (
+          <button
+            value="demo"
+            disabled={busy}
+            className="w-full rounded-md bg-mustard py-3 font-semibold text-ink disabled:opacity-50"
+          >
+            Demo payment (no real money)
+          </button>
+        )}
         <button
           value="cod"
           disabled={busy}

@@ -69,6 +69,11 @@ export default function SalesPage() {
       {sales.map((sale) => (
         <article key={sale.orderId} className="mb-3 rounded-lg border border-line bg-white p-4">
           <p className="text-sm text-muted">{new Date(sale.createdAt).toDateString()}</p>
+          {sale.isDemo && (
+            <p className="text-sm font-semibold text-red-700">
+              Demo order: no money was paid.
+            </p>
+          )}
           {sale.items.map((item, index) => (
             <p key={index} className="flex justify-between py-1">
               <span>{item.title} × {item.quantity}</span>

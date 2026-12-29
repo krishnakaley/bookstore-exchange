@@ -25,7 +25,9 @@ export default async function OrderPage({ params }) {
       <p className="mb-4 text-sm text-muted">
         {order.paymentStatus === 'paid'
           ? `Paid with ${order.paymentMethod === 'khalti' ? 'Khalti' : 'eSewa'} (reference ${order.transactionCode})`
-          : 'Cash on delivery'}
+          : order.paymentStatus === 'simulated'
+            ? `Demo payment, no money was taken (reference ${order.transactionCode})`
+            : 'Cash on delivery'}
       </p>
       {order.items.map((item) => (
         <div key={String(item.bookId)} className="py-1">

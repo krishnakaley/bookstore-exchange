@@ -22,6 +22,7 @@ export async function GET(request) {
     return {
       orderId: String(order._id),
       createdAt: order.createdAt,
+      isDemo: order.paymentMethod === 'demo',
       items: items.map(({ title, price, quantity }) => ({ title, price, quantity })),
       canShare: Boolean(order.buyerEmail),
       sellerEmail,

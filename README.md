@@ -18,6 +18,10 @@ Buy new books and exchange used ones. A student project built with Next.js and M
 
 Next.js 16 (App Router), React 19, Tailwind CSS, MongoDB Atlas with Mongoose, NextAuth.js, Cloudinary and Vercel.
 
+## Demo payment
+
+Set `NEXT_PUBLIC_DEMO_PAYMENT=true` to show a simulated payment button at checkout, for class demonstrations. No money moves and the order is marked as simulated, but stock is still reduced. Redeploy after changing the value.
+
 ## Known limitations
 
 - Khalti runs in test mode only

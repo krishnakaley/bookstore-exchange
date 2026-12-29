@@ -4,6 +4,7 @@ import Book from '../../models/booklisting';
 import Cart from '../../models/cart';
 import Order from '../../models/order';
 import { cleanEmail } from '../../lib/contactEmail';
+import { demoEnabled, paymentFields } from '../../lib/demoPayment';
 
 // An error whose message is safe to show the buyer
 class CheckoutError extends Error {}
@@ -32,6 +33,11 @@ export async function POST(request) {
   const buyerEmail = cleanEmail(body.contactEmail);
   if (body.contactEmail && !buyerEmail) {
     return Response.json({ error: 'Enter a valid email address.' }, { status: 400 });
+  }
+
+  // Checked on the server, so hiding the button is not the only protection
+  if (body.paymentMethod === 'demo' && !demoEnabled()) {
+    return Response.json({ error: 'Demo payment is turned off.' }, { status: 403 });
   }
 
   const db = await connectDB();
@@ -67,7 +73,16 @@ export async function POST(request) {
 
       const total = items.reduce((sum, i) => sum + i.price * i.quantity, 0);
       const [order] = await Order.create(
-        [{ userId, items, total, buyerEmail, shipping: { name, address } }],
+        [
+          {
+            userId,
+            items,
+            total,
+            buyerEmail,
+            shipping: { name, address },
+            ...paymentFields(body.paymentMethod),
+          },
+        ],
         { session: tx }
       );
       orderId = String(order._id);
