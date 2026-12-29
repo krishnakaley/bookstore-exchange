@@ -80,6 +80,17 @@ export default function Header() {
   }, [status]);
   const [requestCount, setRequestCount] = useState(0);
 
+  // Escape closes the menus for keyboard users
+  useEffect(() => {
+    function onKeyDown(event) {
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      setAccountOpen(false);
+    }
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
   // Incoming requests waiting for an answer: recheck on navigation, after an action and every 30s
   useEffect(() => {
     if (status !== 'authenticated') return;
@@ -199,9 +210,9 @@ export default function Header() {
                 {waiting > 0 && <span className={badge}>{waiting}</span>}
               </Link>
             )}
-            <Link href="/cart" onClick={closeMenus} className="relative flex items-center gap-1.5 text-sm font-semibold" aria-label={`Cart: ${cartTotal}`}>
+            <Link href="/cart" onClick={closeMenus} className="relative flex items-center gap-1.5 text-sm font-semibold">
               <span className="text-2xl">🛒</span>
-              <span className="hidden sm:inline">Cart</span>
+              <span className="sr-only sm:not-sr-only">Cart</span>
               {cartTotal > 0 && <span className={badge}>{cartTotal}</span>}
             </Link>
           </div>

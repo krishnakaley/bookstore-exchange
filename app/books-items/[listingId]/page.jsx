@@ -77,7 +77,7 @@ export default async function BookDetailsPage({ params }) {
           <p className="font-bold text-muted mt-4 mb-5">GENRE: {book.genre}</p>
 
           {/* Description */}
-          <h4 className="font-bold">DESCRIPTION</h4>
+          <h2 className="font-bold">DESCRIPTION</h2>
 
           <p className="whitespace-pre-line text-gray-700 mt-2 mb-5 leading-7">
             {book.description}
@@ -85,7 +85,7 @@ export default async function BookDetailsPage({ params }) {
           {book.wantedInReturn && (
             <>
               {' '}
-              <h4 className="font-bold">WANTED IN RETURN</h4>
+              <h2 className="font-bold">WANTED IN RETURN</h2>
               <p className="whitespace-pre-line text-gray-700 mt-2 mb-5 leading-7">
                 {book.wantedInReturn}
               </p>
