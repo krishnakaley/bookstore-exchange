@@ -24,14 +24,14 @@ export default function ProfilePage() {
     }
   }, [status, router]);
 
-  // Fill form once session data is available
-  useEffect(() => {
-    if (session?.user) {
-      setName(session.user.name || '');
-      setEmail(session.user.email || '');
-      setImage(session.user.image || '');
-    }
-  }, [session]);
+  // Fill the form when session data arrives or changes
+  const [loadedUser, setLoadedUser] = useState(null);
+  if (session?.user && session.user !== loadedUser) {
+    setLoadedUser(session.user);
+    setName(session.user.name || '');
+    setEmail(session.user.email || '');
+    setImage(session.user.image || '');
+  }
 
   function handleAvatarChange(e) {
     const file = e.target.files?.[0];

@@ -21,7 +21,8 @@ Next.js 16 (App Router), React 19, Tailwind CSS, MongoDB Atlas with Mongoose, Ne
 ## Known limitations
 
 - Khalti runs in test mode only
-- If the browser closes before Khalti redirects back, the payment is not turned into an order
-- No automated tests yet
+- If the return from Khalti is lost, the buyer must use "Check payment status" in My Orders
+- Stock is not reserved during payment, and refunds are manual
+- Automated tests cover only a small part of the payment code
 - No rate limiting on login or registration
 - Some dependencies have open `npm audit` warnings

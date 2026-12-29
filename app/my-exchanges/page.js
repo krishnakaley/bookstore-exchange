@@ -35,7 +35,7 @@ export default function MyExchangesPage() {
   }
 
   useEffect(() => {
-    fetchExchangeRequests();
+    queueMicrotask(fetchExchangeRequests);
   }, []);
 
   async function handleAction(requestId, action) {

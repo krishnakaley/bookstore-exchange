@@ -88,7 +88,7 @@ export default function ExchangeRequestForm({ requestedBookId }) {
       {fetchingBooks ? (
         <p>Loading your books...</p>
       ) : myBooks.length === 0 ? (
-        <p className="text-gray-500">You don't have any books to offer.</p>
+        <p className="text-gray-500">You don&apos;t have any books to offer.</p>
       ) : (
         <>
           <div>

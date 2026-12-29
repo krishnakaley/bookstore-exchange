@@ -25,7 +25,7 @@ const PaymentSchema = new mongoose.Schema(
     shipping: { name: String, address: String },
     status: {
       type: String,
-      enum: ['pending', 'completed', 'paid_no_stock'],
+      enum: ['pending', 'completed', 'paid_no_stock', 'failed'],
       default: 'pending',
     },
     transactionCode: String,
